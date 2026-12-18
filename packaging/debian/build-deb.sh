@@ -32,7 +32,7 @@ trap 'rm -rf "$STAGE"' EXIT
 install -Dm755 target/release/zaprettui "$STAGE/usr/bin/zaprettui"
 install -Dm644 LICENSE "$STAGE/usr/share/doc/$PKG/copyright"
 install -Dm644 README.md "$STAGE/usr/share/doc/$PKG/README.md"
-install -Dm644 README.ru.md "$STAGE/usr/share/doc/$PKG/README.ru.md"
+install -Dm644 README.en.md "$STAGE/usr/share/doc/$PKG/README.en.md"
 install -Dm644 INSTALL.md "$STAGE/usr/share/doc/$PKG/INSTALL.md"
 install -Dm644 INSTALL.ru.md "$STAGE/usr/share/doc/$PKG/INSTALL.ru.md"
 

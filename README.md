@@ -1,107 +1,108 @@
 # zapret2-tui
 
-[English](README.md) | [Русский](README.ru.md) | [Installation guide](INSTALL.md)
+[English](README.en.md) | [Русский](README.md) | [Инструкция по установке](INSTALL.ru.md)
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![CI](https://github.com/Kliar-creator/zapret2-tui/actions/workflows/ci.yml/badge.svg)](https://github.com/Kliar-creator/zapret2-tui/actions/workflows/ci.yml)
 [![Rust](https://img.shields.io/badge/rust-1.75%2B-orange.svg)](https://www.rust-lang.org/)
 
-**`zaprettui`** is a terminal UI for managing [zapret2](https://github.com/bol-van/zapret2)
-(`nfqws2`) on Linux. It brings the service, DPI-bypass strategies, hostlists,
-logs and connectivity checks into one window.
+**`zaprettui`** — терминальный интерфейс для управления
+[zapret2](https://github.com/bol-van/zapret2) (`nfqws2`) на Linux. Сервис,
+стратегии обхода DPI, hostlist-ы, журнал и проверка доступности сайтов —
+в одном окне.
 
-The app is written in Rust (ratatui + crossterm) and compiles to a single
-binary. It does not implement DPI bypass itself — it manages an existing
-zapret2 installation in `/opt/zapret2` and the `zapret2` systemd service.
+Программа написана на Rust (ratatui + crossterm) и собирается в один бинарник.
+Она не реализует обход DPI сама — TUI управляет уже установленным zapret2
+в `/opt/zapret2` и systemd-сервисом `zapret2`.
 
 ```
-┌ Overview ──────────────────────────────────┐┌ Actions ──────────────────────┐
-│ ✔ Installed: /opt/zapret2                  ││ ▸ ▶  Start service             │
-│ Service:        ● active · uptime 12m 4s   ││   ■  Stop service              │
-│ Autostart:      ✔ enabled                  ││   ⟳  Restart                   │
-│ nfqws2 PID:     1234                       ││   ⏻  Disable autostart         │
-│ FWTYPE:         nftables  MODE_FILTER: …   ││   ⬇  Update zapret2            │
-│ NFQWS2_ENABLE:  1 (enabled)   rules: 5     ││   ✎  Edit config               │
-└────────────────────────────────────────────┘│   ⚙  Strategy picker           │
+┌ Состояние ─────────────────────────────────┐┌ Действия ─────────────────────┐
+│ ✔ Установлен: /opt/zapret2                 ││ ▸ ▶  Запустить сервис          │
+│ Сервис:         ● active · uptime 12м 4с   ││   ■  Остановить сервис         │
+│ Автозапуск:     ✔ включён                  ││   ⟳  Перезапустить             │
+│ nfqws2 PID:     1234                       ││   ⏻  Выключить автозапуск      │
+│ FWTYPE:         nftables  MODE_FILTER: …   ││   ⬇  Обновить zapret2          │
+│ NFQWS2_ENABLE:  1 (включён)   правил: 5    ││   ✎  Редактировать config      │
+└────────────────────────────────────────────┘│   ⚙  Подбор стратегии          │
                                               └────────────────────────────────┘
 ```
 
-## Screenshots
+## Скриншоты
 
-![Overview tab](docs/screenshots/overview.png)
+![Вкладка «Обзор»](docs/screenshots/overview.png)
 
-*Overview: service status, actions and task output.*
+*Обзор: состояние сервиса, действия и вывод задачи.*
 
-![Tests tab](docs/screenshots/tests.png)
+![Вкладка «Тесты»](docs/screenshots/tests.png)
 
-*Tests: connectivity checks for Discord, YouTube, Google, Cloudflare and Twitch.*
+*Тесты: проверка доступности Discord, YouTube, Google, Cloudflare и Twitch.*
 
-## Features
+## Возможности
 
-### Overview
-- installation status, zapret2 commit, service state/uptime and `nfqws2` PIDs;
-- start / stop / restart the service and toggle autostart;
-- install or update zapret2 from Git (clone, build, `install_easy.sh`);
-- live progress output inside the TUI;
-- open `config` in `$EDITOR`.
+### Обзор
+- статус установки, commit zapret2, состояние и uptime сервиса, PID-ы `nfqws2`;
+- запуск / остановка / перезапуск сервиса, включение и выключение автозапуска;
+- установка и обновление zapret2 из Git (клонирование, сборка,
+  `install_easy.sh`);
+- вывод прогресса установки прямо в TUI;
+- открытие `config` в `$EDITOR`.
 
-### Strategy
-- ready-to-use `NFQWS2_OPT` presets:
-  - **YouTube + Discord** — YouTube TLS fake + multidisorder and QUIC fake,
-    a separate gentle TLS profile for Discord, plus a voice profile
+### Стратегия
+- готовые пресеты `NFQWS2_OPT`:
+  - **YouTube + Discord** — TLS fake + multidisorder и QUIC fake для YouTube,
+    отдельный мягкий TLS-профиль для Discord, а также voice-профиль
     (STUN/WireGuard);
-  - **Gentle (multisplit)** — no fake packets, low risk;
-  - **YouTube only**, **Discord only** — with dedicated hostlists;
-  - **Default (`config.default`)** — the stock zapret2 strategy;
-- validation with `nfqws2 --dry-run` before writing the config;
-- timestamped backup of `config` on every change;
-- quick toggles for `NFQWS2_ENABLE` and `FWTYPE`;
-- `blockcheck2.sh` runner for finding a working strategy for your ISP
-  (offers to install `bind` on Arch if `nslookup`/`host` is missing).
+  - **Мягкая (multisplit)** — без фейков, низкий риск;
+  - **Только YouTube** и **Только Discord** — с отдельными hostlist-ами;
+  - **Стандартная (`config.default`)** — штатная стратегия zapret2;
+- проверка стратегии через `nfqws2 --dry-run` перед записью;
+- резервная копия `config` с меткой времени при каждом изменении;
+- быстрое переключение `NFQWS2_ENABLE` и `FWTYPE`;
+- запуск `blockcheck2.sh` для подбора стратегии под конкретного провайдера
+  (если нет `nslookup`/`host`, TUI предложит установить `bind` на Arch).
 
-### Hostlists
-- list of all `ipset/*.txt` files with domain counts and a preview;
-- add a domain to the selected file (`a`);
-- edit a file in `$EDITOR`;
-- applying a preset creates missing hostlists and tops up auto-generated lists
-  with new domains without dropping your own entries.
+### Хостлисты
+- список всех `ipset/*.txt` с количеством доменов и предпросмотром;
+- добавление домена в выбранный файл (`a`);
+- редактирование файла в `$EDITOR`;
+- при применении пресета недостающие hostlist-ы создаются автоматически,
+  а авто-созданные списки пополняются новыми доменами без потери ваших записей.
 
-### Logs
-- `journalctl -u zapret2` with level filtering and follow mode;
-- scrolling and pausing.
+### Логи
+- `journalctl -u zapret2` с фильтрацией по уровням и режимом follow;
+- прокрутка и пауза.
 
-### Tests
-- connectivity checks for Discord, YouTube, Google, Cloudflare and Twitch via
-  `curl`;
-- HTTP status, response time, OK/FAIL and the error text.
+### Тесты
+- проверка Discord, YouTube, Google, Cloudflare и Twitch через `curl`;
+- HTTP-код, время ответа, OK/FAIL и текст ошибки.
 
-### Settings
-- interface language (Russian / English);
-- confirmations, dry-run validation, restart-after-apply;
-- editor choice, log refresh interval;
-- DNS provider selection, DNS poisoning check and applying DNS through
+### Настройки
+- язык интерфейса (русский / English);
+- подтверждения, dry-run, перезапуск после изменений;
+- выбор редактора, интервал обновления логов;
+- выбор DNS-провайдера, проверка подмены DNS и применение DNS через
   NetworkManager.
 
-## Requirements
+## Требования
 
-- Linux with systemd;
-- [zapret2](https://github.com/bol-van/zapret2) installed in `/opt/zapret2`
-  (or set `ZAPRET2_DIR`);
-- `nftables` or `iptables`, `ipset`, and `libnetfilter_queue` for zapret2;
-- Rust 1.75+ and Cargo to build from source;
-- `curl` for the Tests tab;
-- NetworkManager (`nmcli`) for the “Apply DNS” action;
-- membership in `systemd-journal` (or root) to read logs without `sudo`;
-- root to manage the service, write `config` and install zapret2.
+- Linux с systemd;
+- установленный [zapret2](https://github.com/bol-van/zapret2) в `/opt/zapret2`
+  (или путь в `ZAPRET2_DIR`);
+- `nftables` или `iptables`, `ipset` и `libnetfilter_queue` для zapret2;
+- Rust 1.75+ и Cargo для сборки из исходников;
+- `curl` для вкладки «Тесты»;
+- NetworkManager (`nmcli`) для действия «Применить DNS»;
+- членство в группе `systemd-journal` (или root) для чтения логов без `sudo`;
+- root для управления сервисом, записи `config` и установки zapret2.
 
-## Installation
+## Установка
 
-Dependencies by distribution, step-by-step setup, updating and uninstalling are
-covered in the [installation guide](INSTALL.md).
+Зависимости по дистрибутивам, пошаговая настройка, обновление и удаление описаны
+в [инструкции по установке](INSTALL.ru.md).
 
 ### Arch Linux (pacman)
 
-A signed binary repository is available:
+Доступен подписанный бинарный репозиторий:
 
 ```bash
 curl -fsSL https://kliar-creator.github.io/zapret2-tui/arch/key.gpg -o /tmp/zapret2-tui-key.gpg
@@ -111,8 +112,8 @@ printf '\n[zapret2-tui]\nSigLevel = Required DatabaseRequired\nServer = https://
 sudo pacman -Syu zapret2-tui
 ```
 
-The package is named `zapret2-tui` (`sudo pacman -Rns zapret2-tui` to remove).
-It can also be built locally from `packaging/arch`:
+Пакет называется `zapret2-tui` (удаление: `sudo pacman -Rns zapret2-tui`).
+Его также можно собрать локально из `packaging/arch`:
 
 ```bash
 git clone https://github.com/Kliar-creator/zapret2-tui.git
@@ -120,11 +121,11 @@ cd zapret2-tui/packaging/arch
 makepkg -si
 ```
 
-AUR registration is temporarily closed; the AUR submission files are ready in
-`packaging/arch`. Once the package is published in the AUR, it can be installed
-with `yay -S zapret2-tui`.
+Регистрация в AUR временно закрыта; файлы для отправки в AUR готовы в
+`packaging/arch`. После публикации пакета в AUR его можно установить через
+`yay -S zapret2-tui`.
 
-### Debian / Ubuntu (APT repository)
+### Debian / Ubuntu (APT-репозиторий)
 
 ```bash
 sudo install -d /usr/share/keyrings
@@ -134,14 +135,14 @@ sudo apt update
 sudo apt install zapret2-tui
 ```
 
-A standalone `.deb` is also attached to
+Отдельный `.deb` также прикреплён к
 [GitHub Releases](https://github.com/Kliar-creator/zapret2-tui/releases):
 
 ```bash
 sudo apt install ./zapret2-tui_0.1.0-1_amd64.deb
 ```
 
-### From source
+### Из исходников
 
 ```bash
 git clone https://github.com/Kliar-creator/zapret2-tui.git
@@ -150,101 +151,105 @@ cd zapret2-tui
 sudo zaprettui
 ```
 
-`install.sh` builds a release binary and installs it to
-`/usr/local/bin/zaprettui` (`PREFIX` is respected).
+`install.sh` собирает release-бинарник и устанавливает его в
+`/usr/local/bin/zaprettui` (переменная `PREFIX` учитывается).
 
-Manual installation:
+Ручная установка:
 
 ```bash
 cargo build --release --locked
 sudo install -Dm755 target/release/zaprettui /usr/local/bin/zaprettui
 ```
 
-User-local installation (without root):
+Установка только для текущего пользователя (без root):
 
 ```bash
 cargo build --release --locked
 install -Dm755 target/release/zaprettui ~/.local/bin/zaprettui
 ```
 
-Make sure `~/.local/bin` is in `PATH`. For the root mode use
-`sudo "$(command -v zaprettui)"`, or install the binary system-wide so that
-`sudo zaprettui` works.
+Убедитесь, что `~/.local/bin` есть в `PATH`. Для root-режима используйте
+`sudo "$(command -v zaprettui)"` либо установите бинарник системно, чтобы
+работала команда `sudo zaprettui`.
 
-Run from the source tree:
+Запуск из исходников:
 
 ```bash
 cargo run --release
 sudo ./target/release/zaprettui
 ```
 
-## Quick start
+## Быстрый старт
 
-1. Start the app with root privileges:
+1. Запустите приложение с правами root:
 
    ```bash
    sudo zaprettui
    ```
 
-2. If zapret2 is not installed yet, open **Overview → Install zapret2**. The app
-   checks `git`/`make`/`gcc`, installs `libnetfilter_queue` on Arch when needed,
-   clones zapret2, builds it, enables `NFQWS2_ENABLE=1` and `FWTYPE=nftables`
-   (or `iptables`), runs `install_easy.sh` and starts the service.
+2. Если zapret2 ещё не установлен, откройте **Обзор → Установить zapret2**.
+   TUI проверит `git`/`make`/`gcc`, при необходимости поставит
+   `libnetfilter_queue` на Arch, склонирует zapret2, соберёт его, включит
+   `NFQWS2_ENABLE=1` и `FWTYPE=nftables` (или `iptables`), выполнит
+   `install_easy.sh` и запустит сервис.
 
-3. Open **Strategy**, select **YouTube + Discord** and press `Enter`.
+3. Откройте **Стратегия**, выберите **YouTube + Discord** и нажмите `Enter`.
 
-4. Open **Tests** and press `a` to check all targets.
+4. Откройте **Тесты** и нажмите `a`, чтобы проверить все цели.
 
-5. If your ISP needs different parameters, run `blockcheck2.sh` with `b` and put
-   the discovered options into `NFQWS2_OPT` (press `e` to edit `config`).
+5. Если провайдеру нужны другие параметры, запустите `blockcheck2.sh` клавишей
+   `b` и подставьте найденные опции в `NFQWS2_OPT` (`e` — редактирование
+   `config`).
 
-## Presets
+## Пресеты
 
-| Preset | What it does | Hostlist |
+| Пресет | Что делает | Hostlist |
 |---|---|---|
-| **YouTube + Discord** | YouTube TLS fake + multidisorder, QUIC fake, a separate gentle TLS profile for Discord and a STUN/WireGuard voice profile | `zapret-hosts-youtube-discord.txt` + `zapret-hosts-discord.txt` |
-| **Gentle (multisplit)** | TLS/HTTP multisplit without fake packets; safest starting point | all redirected traffic |
-| **YouTube only** | TLS + QUIC bypass for YouTube/Google Video domains | `zapret-hosts-youtube.txt` |
-| **Discord only** | Gentle TLS bypass for Discord plus voice handling | `zapret-hosts-discord.txt` |
-| **Default (`config.default`)** | Stock zapret2 strategy applied according to `MODE_FILTER` | — |
+| **YouTube + Discord** | TLS fake + multidisorder и QUIC fake для YouTube, отдельный мягкий TLS-профиль для Discord и voice-профиль STUN/WireGuard | `zapret-hosts-youtube-discord.txt` + `zapret-hosts-discord.txt` |
+| **Мягкая (multisplit)** | TLS/HTTP multisplit без фейков; самый безопасный старт | весь перенаправленный трафик |
+| **Только YouTube** | TLS + QUIC для доменов YouTube/Google Video | `zapret-hosts-youtube.txt` |
+| **Только Discord** | Мягкий TLS-обход Discord и обработка voice | `zapret-hosts-discord.txt` |
+| **Стандартная (`config.default`)** | Штатная стратегия zapret2 согласно `MODE_FILTER` | — |
 
-When a preset is applied, the app intentionally sets `MODE_FILTER=none` and
-`NFQWS2_ENABLE=1`, and starts the service if it was stopped (when
-“Restart after changes” is enabled). `MODE_FILTER=none` lets all candidate port
-traffic reach `nfqws2`; the `--hostlist` filters inside `NFQWS2_OPT` then decide
-what to desync. Without this, the empty `zapret-ip` ipsets would prevent traffic
-from reaching the queue.
+При применении пресета приложение намеренно выставляет `MODE_FILTER=none` и
+`NFQWS2_ENABLE=1`, а также запускает сервис, если он был остановлен (когда
+включена настройка «Перезапуск после изменений»). `MODE_FILTER=none` пропускает
+трафик всех кандидатных портов до `nfqws2`, после чего фильтры `--hostlist`
+внутри `NFQWS2_OPT` решают, что именно десинхронизировать. Без этого пустые
+ipsets `zapret-ip` не пропустили бы трафик в очередь.
 
-## Keybindings
+## Горячие клавиши
 
-| Key | Action |
+| Клавиша | Действие |
 |---|---|
-| `Tab` / `Shift+Tab`, `1`…`7` | switch sections |
-| `↑` `↓`, `Enter` | select and run an action |
-| `r` | refresh section data (Overview, Strategy, Hostlists, Logs) |
-| `?` | help |
-| `q`, `Ctrl+C` | quit |
+| `Tab` / `Shift+Tab`, `1`…`7` | переключение разделов |
+| `↑` `↓`, `Enter` | выбор и выполнение действия |
+| `r` | обновить данные раздела (Обзор, Стратегия, Хостлисты, Логи) |
+| `?` | помощь |
+| `q`, `Ctrl+C` | выход |
 
-**Overview:** `↑`/`↓` + `Enter` — run an action; `r` — refresh; `l` — logs.
+**Обзор:** `↑`/`↓` + `Enter` — выполнить действие; `r` — обновить;
+`l` — перейти к логам.
 
-**Strategy:** `↑`/`↓` + `Enter` — apply a preset; `e` — edit `config`;
-`t` — toggle `NFQWS2_ENABLE`; `f` — toggle `FWTYPE`; `b` — `blockcheck2.sh`;
-`r` — re-read `config`; `PgUp`/`PgDn` — scroll.
+**Стратегия:** `↑`/`↓` + `Enter` — применить пресет; `e` — редактор `config`;
+`t` — переключить `NFQWS2_ENABLE`; `f` — переключить `FWTYPE`;
+`b` — `blockcheck2.sh`; `r` — перечитать `config`; `PgUp`/`PgDn` — прокрутка.
 
-**Hostlists:** `↑`/`↓` + `Enter` — edit a file; `a` — add a domain;
-`r` — refresh the list.
+**Хостлисты:** `↑`/`↓` + `Enter` — редактор файла; `a` — добавить домен;
+`r` — обновить список.
 
-**Logs:** `↑`/`↓`, `j`/`k`, `PgUp`/`PgDn` — scroll; `End`/`G`/`f` — live mode;
-`c` — clear the screen (the journal is not deleted); `r` — refresh.
+**Логи:** `↑`/`↓`, `j`/`k`, `PgUp`/`PgDn` — прокрутка; `End`/`G`/`f` —
+live-режим; `c` — очистить экран (журнал не удаляется); `r` — обновить.
 
-**Tests:** `↑`/`↓` + `Enter` — test one target; `a` — test all.
+**Тесты:** `↑`/`↓` + `Enter` — проверить одну цель; `a` — проверить все.
 
-**Settings:** `↑`/`↓` — select; `←`/`→`, `h`/`l`, `Space` or `Enter` — change.
+**Настройки:** `↑`/`↓` — выбор; `←`/`→`, `h`/`l`, `Space` или `Enter` —
+изменить.
 
-## Settings and environment
+## Настройки и переменные окружения
 
-Settings are stored in `~/.config/zaprettui/settings.conf`
-(`$XDG_CONFIG_HOME` is respected):
+Настройки хранятся в `~/.config/zaprettui/settings.conf`
+(учитывается `$XDG_CONFIG_HOME`):
 
 ```ini
 # zaprettui settings
@@ -257,77 +262,78 @@ log_refresh_ms=1500
 dns=system
 ```
 
-| Variable | Meaning |
+| Переменная | Значение |
 |---|---|
-| `ZAPRET2_DIR` | zapret2 installation directory (default `/opt/zapret2`) |
-| `ZAPRETTUI_LANG` | initial UI language: `ru` or `en` |
-| `EDITOR` / `VISUAL` | editor used when the editor setting is `auto` |
+| `ZAPRET2_DIR` | каталог установки zapret2 (по умолчанию `/opt/zapret2`) |
+| `ZAPRETTUI_LANG` | начальный язык интерфейса: `ru` или `en` |
+| `EDITOR` / `VISUAL` | редактор, если в настройках выбран `auto` |
 
-The **Check DNS** action resolves `www.youtube.com` through the system resolver,
-Quad9, Cloudflare and Google using raw UDP DNS queries (no `dig` required) and
-shows which resolver returns answers. **Apply DNS** changes the active
-NetworkManager connection (`ipv4.dns`, `ipv4.ignore-auto-dns yes`) and brings it
-up again; the **System** option restores DHCP/automatic DNS.
+Действие **Проверить DNS** разрешает `www.youtube.com` через системный
+резолвер, Quad9, Cloudflare и Google с помощью сырых UDP DNS-запросов
+(`dig` не нужен) и показывает, какой резолвер возвращает ответы.
+**Применить DNS** меняет активное соединение NetworkManager (`ipv4.dns`,
+`ipv4.ignore-auto-dns yes`) и поднимает его заново; вариант **Системный**
+возвращает DNS от DHCP.
 
-## How it works
+## Как это работает
 
-- Installation directory: `/opt/zapret2` (override with `ZAPRET2_DIR`).
-- Config: `/opt/zapret2/config`. The TUI changes `NFQWS2_ENABLE`, `FWTYPE` and
-  the `NFQWS2_OPT` block. Before each write it creates
+- Каталог установки: `/opt/zapret2` (переопределяется `ZAPRET2_DIR`).
+- Конфиг: `/opt/zapret2/config`. TUI меняет `NFQWS2_ENABLE`, `FWTYPE` и блок
+  `NFQWS2_OPT`. Перед каждой записью создаётся
   `config.zapret2-tui.<timestamp>.bak`.
-- Service: `systemctl start|stop|restart|enable|disable zapret2`.
-- Hostlists: `/opt/zapret2/ipset/*.txt`.
-- Logs: `journalctl -u zapret2`.
-- Tests: `curl -sS -o /dev/null -w '%{http_code} %{time_total}' --max-time 9`.
-- `FWTYPE` and `<HOSTLIST>` markers are processed by zapret2 init scripts; for
-  `--dry-run` the TUI adds `--lua-init=@…/lua/*.lua` and removes the markers.
+- Сервис: `systemctl start|stop|restart|enable|disable zapret2`.
+- Hostlist-ы: `/opt/zapret2/ipset/*.txt`.
+- Логи: `journalctl -u zapret2`.
+- Проверки: `curl -sS -o /dev/null -w '%{http_code} %{time_total}' --max-time 9`.
+- `FWTYPE` и маркеры `<HOSTLIST>` обрабатываются init-скриптами zapret2;
+  для `--dry-run` TUI добавляет `--lua-init=@…/lua/*.lua` и убирает маркеры.
 
-## Troubleshooting
+## Решение проблем
 
-**The YouTube website opens, but videos do not play.**
-Apply **YouTube + Discord**, make sure the service is active, then restart the
-browser. Video segments are served from `*.googlevideo.com`; the preset
-explicitly covers `googlevideo.com`, `ytimg.com`, `ggpht.com` and related
-domains. If it still fails, check DNS and run `blockcheck2.sh`.
+**Сайт YouTube открывается, а видео не воспроизводится.**
+Примените **YouTube + Discord**, убедитесь, что сервис активен, и перезапустите
+браузер. Видеосегменты отдаются с `*.googlevideo.com`; пресет явно покрывает
+`googlevideo.com`, `ytimg.com`, `ggpht.com` и связанные домены. Если не помогло,
+проверьте DNS и запустите `blockcheck2.sh`.
 
-**Discord hangs or pages load for a long time.**
-Use the current **YouTube + Discord** preset: Discord has its own gentle TLS
-profile and does not use the aggressive `tls_google` fake with `badsum`. If you
-maintain a custom config, keep a separate Discord rule without `badsum` and
-`repeats=10`.
+**Discord зависает или страницы грузятся очень долго.**
+Используйте актуальный пресет **YouTube + Discord**: для Discord в нём отдельный
+мягкий TLS-профиль без агрессивного `tls_google` с `badsum`. Если у вас свой
+конфиг, держите отдельное правило для Discord без `badsum` и `repeats=10`.
 
-**DNS answers look poisoned.**
-Open **Settings → Check DNS**. If the system resolver returns `NXDOMAIN` or no
-answers while Quad9 works, select **Quad9** and use **Apply DNS** (root
-required). You can also set DNS manually with `nmcli`.
+**Похоже, DNS подменяется.**
+Откройте **Настройки → Проверить DNS**. Если системный резолвер возвращает
+`NXDOMAIN` или пустой ответ, а Quad9 работает, выберите **Quad9** и нажмите
+**Применить DNS** (нужен root). DNS можно задать и вручную через `nmcli`.
 
-**The service does not start after applying a preset.**
-Enable **Settings → Restart after changes**. The app starts the service if it
-was inactive; otherwise use **Overview → Start service**.
+**Сервис не запускается после применения пресета.**
+Включите **Настройки → Перезапуск после изменений**. Приложение запускает
+сервис, если он был неактивен; иначе используйте **Обзор → Запустить сервис**.
 
-**Logs are empty without root.**
-Add your user to the `systemd-journal` group and log in again, or run the TUI
-with `sudo`.
+**Логи пустые без root.**
+Добавьте пользователя в группу `systemd-journal` и войдите заново либо
+запускайте TUI через `sudo`.
 
-**`blockcheck2.sh` complains about missing `nslookup`.**
-Install `bind` (Arch), `dnsutils` (Debian/Ubuntu) or `bind-utils`
-(Fedora). On Arch the TUI offers to install `bind` automatically.
+**`blockcheck2.sh` жалуется на отсутствие `nslookup`.**
+Установите `bind` (Arch), `dnsutils` (Debian/Ubuntu) или `bind-utils`
+(Fedora). На Arch TUI предложит установить `bind` автоматически.
 
-**A preset does not help.**
-Presets are starting points, not guarantees: DPI behaviour depends on the ISP
-and region. Run `blockcheck2.sh` (`b`) and use the discovered parameters.
+**Пресет не помогает.**
+Пресеты — это отправная точка, а не гарантия: поведение DPI зависит от
+провайдера и региона. Запустите `blockcheck2.sh` (`b`) и используйте найденные
+параметры.
 
-## Limitations and legal notice
+## Ограничения и правовая информация
 
-- The app does not bundle zapret2 and does not bypass DPI by itself; it only
-  edits its configuration and controls its service.
-- The **Default** preset applies the stock strategy to all traffic according to
-  `MODE_FILTER`; on slow CPUs this may be noticeable.
-- DPI bypass may be restricted by law or by your provider's terms of service.
-  Use the software responsibly and at your own risk. The authors provide no
-  warranty; see [LICENSE](LICENSE).
+- Приложение не содержит zapret2 и не обходит DPI само — оно только редактирует
+  его конфигурацию и управляет сервисом.
+- Пресет **Стандартная** применяет штатную стратегию ко всему трафику согласно
+  `MODE_FILTER`; на слабом CPU это может быть заметно.
+- Обход DPI может быть ограничен законом или условиями провайдера. Используйте
+  программу ответственно и на свой риск. Авторы не дают никаких гарантий;
+  см. [LICENSE](LICENSE).
 
-## Development
+## Разработка
 
 ```bash
 cargo fmt --check
@@ -336,9 +342,9 @@ cargo test
 cargo build --release --locked
 ```
 
-The GitHub Actions workflow in `.github/workflows/ci.yml` runs the same checks
-on pushes and pull requests. Pull requests and bug reports are welcome.
+GitHub Actions workflow в `.github/workflows/ci.yml` выполняет те же проверки
+при push и pull request. Pull request-ы и сообщения об ошибках приветствуются.
 
-## License
+## Лицензия
 
-MIT — see [LICENSE](LICENSE).
+MIT — см. [LICENSE](LICENSE).

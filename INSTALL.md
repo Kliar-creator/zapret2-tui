@@ -3,7 +3,7 @@
 [English](INSTALL.md) | [Русский](INSTALL.ru.md)
 
 This guide walks through installing **zaprettui** and zapret2 on a Linux system
-with systemd. The short version is in the [README](README.md).
+with systemd. The short version is in the [README](README.en.md).
 
 ## Requirements
 
@@ -208,7 +208,7 @@ sudo zaprettui
    (press `e` to edit `config`).
 
 The presets are starting points; DPI behaviour depends on the ISP and region.
-See the [README](README.md#troubleshooting) for diagnostics.
+See the [README](README.en.md#troubleshooting) for diagnostics.
 
 ## Updating
 

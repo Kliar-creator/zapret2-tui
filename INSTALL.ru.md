@@ -3,7 +3,7 @@
 [English](INSTALL.md) | [Русский](INSTALL.ru.md)
 
 Пошаговая установка **zaprettui** и zapret2 в Linux с systemd. Краткая версия
-есть в [README](README.ru.md).
+есть в [README](README.md).
 
 ## Требования
 
@@ -209,7 +209,7 @@ sudo zaprettui
    «Стратегия» и скорректируйте `NFQWS2_OPT` (`e` — редактирование `config`).
 
 Пресеты — это отправная точка; поведение DPI зависит от провайдера и региона.
-Диагностика описана в [README](README.ru.md#решение-проблем).
+Диагностика описана в [README](README.md#решение-проблем).
 
 ## Обновление
 
