@@ -92,7 +92,18 @@
 
 ### Arch Linux (pacman)
 
-Соберите и установите локальный пакет из `PKGBUILD`:
+Доступен подписанный бинарный репозиторий:
+
+```bash
+curl -fsSL https://kliar-creator.github.io/zapret2-tui/arch/key.gpg -o /tmp/zapret2-tui-key.gpg
+sudo pacman-key --add /tmp/zapret2-tui-key.gpg
+sudo pacman-key --lsign-key 0E08B0F99C70E654CEC23D3B73B648FB98AC1FA3
+printf '\n[zapret2-tui]\nSigLevel = Required DatabaseRequired\nServer = https://kliar-creator.github.io/zapret2-tui/arch/$arch\n' | sudo tee -a /etc/pacman.conf
+sudo pacman -Syu zapret2-tui
+```
+
+Пакет называется `zapret2-tui` (удаление: `sudo pacman -Rns zapret2-tui`).
+Его также можно собрать локально из `packaging/arch`:
 
 ```bash
 git clone https://github.com/Kliar-creator/zapret2-tui.git
@@ -100,9 +111,9 @@ cd zapret2-tui/packaging/arch
 makepkg -si
 ```
 
-Пакет называется `zapret2-tui` (удаление: `sudo pacman -Rns zapret2-tui`). Файлы
-для отправки в AUR находятся в `packaging/arch`; после публикации пакета в AUR
-его можно установить через `yay -S zapret2-tui`.
+Регистрация в AUR временно закрыта; файлы для отправки в AUR готовы в
+`packaging/arch`. После публикации пакета в AUR его можно установить через
+`yay -S zapret2-tui`.
 
 ### Debian / Ubuntu (APT-репозиторий)
 

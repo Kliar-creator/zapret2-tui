@@ -102,21 +102,53 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Build Arch package
+      - name: Checkout package repositories
+        uses: actions/checkout@v7
+        with:
+          ref: gh-pages
+          path: pages
+          fetch-depth: 0
+
+      - name: Build Arch package and publish pacman repository
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
+          GPGKEY: 0E08B0F99C70E654CEC23D3B73B648FB98AC1FA3
         run: |
           set -euo pipefail
           docker run --rm \
             -e PACKAGER="Kliar-creator <Kliar-creator@users.noreply.github.com>" \
+            -e GPG_PRIVATE_KEY \
+            -e GPGKEY \
             -v "$PWD:/build" \
+            -v "$PWD/pages:/pages" \
             -w /build/packaging/arch \
             archlinux:base-devel \
             bash -euo pipefail -c '
-              pacman -Syu --noconfirm --needed git rust
+              pacman -Syu --noconfirm --needed git rust gnupg
               useradd -m -u 1000 builder
               chown -R builder:builder /build/packaging/arch
               su -s /bin/bash builder \
                 -c "cd /build/packaging/arch && makepkg -f"
+              mkdir -p /pages/arch
+              KEY_FILE=/pages/arch/key.gpg \
+                /build/packaging/arch/build-repo.sh /pages/arch/x86_64 \
+                /build/packaging/arch/zapret2-tui-[0-9]*.pkg.tar.zst
+              chown -R 1000:1000 /pages/arch
             '
+
+      - name: Publish pacman repository
+        run: |
+          set -euo pipefail
+          cd pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add arch
+          if git diff --cached --quiet; then
+            echo "Pacman repository is already up to date"
+          else
+            git commit -m "Publish pacman repository ${GITHUB_REF_NAME}"
+            git push origin HEAD:gh-pages
+          fi
 
       - name: Upload Arch package
         env:

@@ -91,7 +91,18 @@ covered in the [installation guide](INSTALL.md).
 
 ### Arch Linux (pacman)
 
-Build and install the local package with `PKGBUILD`:
+A signed binary repository is available:
+
+```bash
+curl -fsSL https://kliar-creator.github.io/zapret2-tui/arch/key.gpg -o /tmp/zapret2-tui-key.gpg
+sudo pacman-key --add /tmp/zapret2-tui-key.gpg
+sudo pacman-key --lsign-key 0E08B0F99C70E654CEC23D3B73B648FB98AC1FA3
+printf '\n[zapret2-tui]\nSigLevel = Required DatabaseRequired\nServer = https://kliar-creator.github.io/zapret2-tui/arch/$arch\n' | sudo tee -a /etc/pacman.conf
+sudo pacman -Syu zapret2-tui
+```
+
+The package is named `zapret2-tui` (`sudo pacman -Rns zapret2-tui` to remove).
+It can also be built locally from `packaging/arch`:
 
 ```bash
 git clone https://github.com/Kliar-creator/zapret2-tui.git
@@ -99,9 +110,9 @@ cd zapret2-tui/packaging/arch
 makepkg -si
 ```
 
-The package is named `zapret2-tui` (`sudo pacman -Rns zapret2-tui` to remove).
-The AUR submission files are in `packaging/arch`; once the package is published
-in the AUR, install it with `yay -S zapret2-tui`.
+AUR registration is temporarily closed; the AUR submission files are ready in
+`packaging/arch`. Once the package is published in the AUR, it can be installed
+with `yay -S zapret2-tui`.
 
 ### Debian / Ubuntu (APT repository)
 

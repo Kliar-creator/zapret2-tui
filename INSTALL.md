@@ -71,15 +71,32 @@ cargo --version
 
 ### Arch Linux (pacman)
 
+A signed binary repository is available at
+https://kliar-creator.github.io/zapret2-tui:
+
+```bash
+curl -fsSL https://kliar-creator.github.io/zapret2-tui/arch/key.gpg -o /tmp/zapret2-tui-key.gpg
+sudo pacman-key --add /tmp/zapret2-tui-key.gpg
+sudo pacman-key --lsign-key 0E08B0F99C70E654CEC23D3B73B648FB98AC1FA3
+printf '\n[zapret2-tui]\nSigLevel = Required DatabaseRequired\nServer = https://kliar-creator.github.io/zapret2-tui/arch/$arch\n' | sudo tee -a /etc/pacman.conf
+sudo pacman -Syu zapret2-tui
+```
+
+Alternatively build the package locally:
+
 ```bash
 git clone https://github.com/Kliar-creator/zapret2-tui.git
 cd zapret2-tui/packaging/arch
 makepkg -si
 ```
 
-The package is named `zapret2-tui`. To build without installing, run `makepkg`
-and then `sudo pacman -U zapret2-tui-0.1.0-1-x86_64.pkg.tar.zst`. After the AUR
-package is published it can be installed with `yay -S zapret2-tui`.
+To build without installing, run `makepkg` and then
+`sudo pacman -U zapret2-tui-0.1.0-1-x86_64.pkg.tar.zst`. Remove the package with
+`sudo pacman -Rns zapret2-tui`.
+
+The same package is prepared for the AUR. AUR registration is temporarily
+closed; once the AUR package is published, install it with
+`yay -S zapret2-tui`.
 
 ### Debian / Ubuntu (APT repository)
 
