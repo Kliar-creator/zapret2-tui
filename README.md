@@ -26,6 +26,16 @@ zapret2 installation in `/opt/zapret2` and the `zapret2` systemd service.
                                               └────────────────────────────────┘
 ```
 
+## Screenshots
+
+![Overview tab](docs/screenshots/overview.png)
+
+*Overview: service status, actions and task output.*
+
+![Tests tab](docs/screenshots/tests.png)
+
+*Tests: connectivity checks for Discord, YouTube, Google, Cloudflare and Twitch.*
+
 ## Features
 
 ### Overview
