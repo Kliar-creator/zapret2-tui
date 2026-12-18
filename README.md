@@ -1,6 +1,6 @@
 # zapret2-tui
 
-[English](README.md) | [Русский](README.ru.md)
+[English](README.md) | [Русский](README.ru.md) | [Installation guide](INSTALL.md)
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![CI](https://github.com/Kliar-creator/zapret2-tui/actions/workflows/ci.yml/badge.svg)](https://github.com/Kliar-creator/zapret2-tui/actions/workflows/ci.yml)
@@ -85,6 +85,9 @@ zapret2 installation in `/opt/zapret2` and the `zapret2` systemd service.
 - root to manage the service, write `config` and install zapret2.
 
 ## Installation
+
+Dependencies by distribution, step-by-step setup, updating and uninstalling are
+covered in the [installation guide](INSTALL.md).
 
 ```bash
 git clone https://github.com/Kliar-creator/zapret2-tui.git

@@ -1,6 +1,6 @@
 # zapret2-tui
 
-[English](README.md) | [Русский](README.ru.md)
+[English](README.md) | [Русский](README.ru.md) | [Инструкция по установке](INSTALL.ru.md)
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![CI](https://github.com/Kliar-creator/zapret2-tui/actions/workflows/ci.yml/badge.svg)](https://github.com/Kliar-creator/zapret2-tui/actions/workflows/ci.yml)
@@ -86,6 +86,9 @@
 - root для управления сервисом, записи `config` и установки zapret2.
 
 ## Установка
+
+Зависимости по дистрибутивам, пошаговая настройка, обновление и удаление описаны
+в [инструкции по установке](INSTALL.ru.md).
 
 ```bash
 git clone https://github.com/Kliar-creator/zapret2-tui.git
