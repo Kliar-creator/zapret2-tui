@@ -121,10 +121,6 @@ cd zapret2-tui/packaging/arch
 makepkg -si
 ```
 
-Регистрация в AUR временно закрыта; файлы для отправки в AUR готовы в
-`packaging/arch`. После публикации пакета в AUR его можно установить через
-`yay -S zapret2-tui`.
-
 ### Debian / Ubuntu (APT-репозиторий)
 
 ```bash
