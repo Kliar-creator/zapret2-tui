@@ -135,7 +135,7 @@ sudo apt install zapret2-tui
 [GitHub Releases](https://github.com/Kliar-creator/zapret2-tui/releases):
 
 ```bash
-sudo apt install ./zapret2-tui_0.1.1-1_amd64.deb
+sudo apt install ./zapret2-tui_0.1.2-1_amd64.deb
 ```
 
 ### Из исходников
@@ -215,6 +215,8 @@ sudo ./target/release/zapret2-tui
 ipsets `zapret-ip` не пропустили бы трафик в очередь.
 
 ## Горячие клавиши
+
+Все горячие клавиши работают в английской и русской (ЙЦУКЕН) раскладке.
 
 | Клавиша | Действие |
 |---|---|

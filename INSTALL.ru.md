@@ -91,7 +91,7 @@ makepkg -si
 ```
 
 Чтобы только собрать пакет без установки, выполните `makepkg`, затем
-`sudo pacman -U zapret2-tui-0.1.1-1-x86_64.pkg.tar.zst`. Удаление:
+`sudo pacman -U zapret2-tui-0.1.2-1-x86_64.pkg.tar.zst`. Удаление:
 `sudo pacman -Rns zapret2-tui`.
 
 Пакет также подготовлен для AUR. Регистрация в AUR временно закрыта; после
@@ -111,7 +111,7 @@ sudo apt install zapret2-tui
 [GitHub Releases](https://github.com/Kliar-creator/zapret2-tui/releases):
 
 ```bash
-sudo apt install ./zapret2-tui_0.1.1-1_amd64.deb
+sudo apt install ./zapret2-tui_0.1.2-1_amd64.deb
 ```
 
 Собрать `.deb` самостоятельно на Debian/Ubuntu:

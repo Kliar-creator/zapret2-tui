@@ -510,7 +510,8 @@ impl App {
     }
 
     pub fn on_key(&mut self, key: KeyEvent) {
-        if key.modifiers.contains(KeyModifiers::CONTROL) && key.code == KeyCode::Char('c') {
+        let shortcut = latin_shortcut(key.code);
+        if key.modifiers.contains(KeyModifiers::CONTROL) && shortcut == KeyCode::Char('c') {
             self.should_quit = true;
             return;
         }
@@ -519,7 +520,7 @@ impl App {
         match &mut self.mode {
             Mode::Confirm { action, .. } => {
                 let action = action.clone();
-                match key.code {
+                match shortcut {
                     KeyCode::Char('y') | KeyCode::Char('Y') | KeyCode::Enter => {
                         self.mode = Mode::Normal;
                         self.run_confirm(action);
@@ -553,6 +554,7 @@ impl App {
             Mode::Normal => {}
         }
 
+        let key = KeyEvent::new(shortcut, key.modifiers);
         match key.code {
             KeyCode::Char('q') => {
                 if self.task.running {
@@ -1444,6 +1446,57 @@ impl App {
     }
 }
 
+/// Map Cyrillic characters of the standard Russian (ЙЦУКЕН) layout to the
+/// Latin key on the same physical key, preserving case. This lets every
+/// keyboard shortcut work regardless of the active layout.
+fn latin_shortcut(code: KeyCode) -> KeyCode {
+    let KeyCode::Char(ch) = code else {
+        return code;
+    };
+    let lower = ch.to_lowercase().next().unwrap_or(ch);
+    let latin = match lower {
+        'й' => 'q',
+        'ц' => 'w',
+        'у' => 'e',
+        'к' => 'r',
+        'е' => 't',
+        'н' => 'y',
+        'г' => 'u',
+        'ш' => 'i',
+        'щ' => 'o',
+        'з' => 'p',
+        'х' => '[',
+        'ъ' => ']',
+        'ф' => 'a',
+        'ы' => 's',
+        'в' => 'd',
+        'а' => 'f',
+        'п' => 'g',
+        'р' => 'h',
+        'о' => 'j',
+        'л' => 'k',
+        'д' => 'l',
+        'ж' => ';',
+        'э' => '\'',
+        'я' => 'z',
+        'ч' => 'x',
+        'с' => 'c',
+        'м' => 'v',
+        'и' => 'b',
+        'т' => 'n',
+        'ь' => 'm',
+        'б' => ',',
+        'ю' => '.',
+        'ё' => '`',
+        _ => return code,
+    };
+    KeyCode::Char(if ch.is_uppercase() {
+        latin.to_ascii_uppercase()
+    } else {
+        latin
+    })
+}
+
 /// Remove ANSI escapes and control characters from captured command output.
 fn strip_ansi(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
@@ -1476,4 +1529,61 @@ fn strip_ansi(s: &str) -> String {
         }
     }
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::latin_shortcut;
+    use crossterm::event::KeyCode;
+
+    #[test]
+    fn russian_layout_maps_shortcut_letters() {
+        let pairs = [
+            ('й', 'q'),
+            ('у', 'e'),
+            ('к', 'r'),
+            ('н', 'y'),
+            ('ф', 'a'),
+            ('п', 'g'),
+            ('р', 'h'),
+            ('о', 'j'),
+            ('л', 'k'),
+            ('д', 'l'),
+            ('я', 'z'),
+            ('ч', 'x'),
+            ('с', 'c'),
+            ('м', 'v'),
+            ('и', 'b'),
+            ('т', 'n'),
+            ('ь', 'm'),
+        ];
+        for (ru, en) in pairs {
+            assert_eq!(
+                latin_shortcut(KeyCode::Char(ru)),
+                KeyCode::Char(en),
+                "{ru} should map to {en}"
+            );
+            assert_eq!(
+                latin_shortcut(KeyCode::Char(ru.to_uppercase().next().unwrap())),
+                KeyCode::Char(en.to_ascii_uppercase()),
+                "uppercase {ru} should map to uppercase {en}"
+            );
+        }
+    }
+
+    #[test]
+    fn latin_and_special_keys_are_unchanged() {
+        for code in [
+            KeyCode::Char('q'),
+            KeyCode::Char('G'),
+            KeyCode::Char('?'),
+            KeyCode::Char('7'),
+            KeyCode::Enter,
+            KeyCode::Tab,
+            KeyCode::Esc,
+            KeyCode::Down,
+        ] {
+            assert_eq!(latin_shortcut(code), code);
+        }
+    }
 }

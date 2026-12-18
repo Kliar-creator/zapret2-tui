@@ -48,7 +48,7 @@ GPG_PRIVATE_KEY="$(cat ~/.config/zapret2-tui-apt-signing-key.asc)" \
 GPGKEY=0E08B0F99C70E654CEC23D3B73B648FB98AC1FA3 \
 KEY_FILE=/path/to/gh-pages/arch/key.gpg \
 ./packaging/arch/build-repo.sh /path/to/gh-pages/arch/x86_64 \
-  packaging/arch/zapret2-tui-0.1.1-1-x86_64.pkg.tar.zst
+  packaging/arch/zapret2-tui-0.1.2-1-x86_64.pkg.tar.zst
 ```
 
 ### Publishing to the AUR
@@ -63,7 +63,7 @@ cd zapret2-tui
 cp /path/to/zapret2-tui/packaging/arch/PKGBUILD .
 cp /path/to/zapret2-tui/packaging/arch/.SRCINFO .
 git add PKGBUILD .SRCINFO
-git commit -m "zapret2-tui 0.1.1-1"
+git commit -m "zapret2-tui 0.1.2-1"
 git push origin master
 ```
 
@@ -108,8 +108,8 @@ sudo apt install zapret2-tui
 3. Commit, tag and push:
 
    ```bash
-   git tag -a v0.1.1 -m "v0.1.1"
-   git push origin main v0.1.1
+   git tag -a v0.1.2 -m "v0.1.2"
+   git push origin main v0.1.2
    ```
 
 4. The **Release** workflow:

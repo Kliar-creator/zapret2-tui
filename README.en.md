@@ -134,7 +134,7 @@ A standalone `.deb` is also attached to
 [GitHub Releases](https://github.com/Kliar-creator/zapret2-tui/releases):
 
 ```bash
-sudo apt install ./zapret2-tui_0.1.1-1_amd64.deb
+sudo apt install ./zapret2-tui_0.1.2-1_amd64.deb
 ```
 
 ### From source
@@ -212,6 +212,8 @@ what to desync. Without this, the empty `zapret-ip` ipsets would prevent traffic
 from reaching the queue.
 
 ## Keybindings
+
+All hotkeys work with both English and Russian (ЙЦУКЕН) keyboard layouts.
 
 | Key | Action |
 |---|---|

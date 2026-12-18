@@ -1,6 +1,6 @@
 # Maintainer: Kliar-creator <Kliar-creator@users.noreply.github.com>
 pkgname=zapret2-tui
-pkgver=0.1.1
+pkgver=0.1.2
 pkgrel=1
 pkgdesc="Terminal UI for managing zapret2 (nfqws2) DPI bypass on Linux"
 arch=('x86_64')
