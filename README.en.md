@@ -120,10 +120,6 @@ cd zapret2-tui/packaging/arch
 makepkg -si
 ```
 
-AUR registration is temporarily closed; the AUR submission files are ready in
-`packaging/arch`. Once the package is published in the AUR, it can be installed
-with `yay -S zapret2-tui`.
-
 ### Debian / Ubuntu (APT repository)
 
 ```bash
