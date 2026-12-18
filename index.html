@@ -1,8 +1,21 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><title>zapret2-tui APT repository</title></head>
+<head><meta charset="utf-8"><title>zapret2-tui package repositories</title></head>
 <body>
-<h1>zapret2-tui APT repository</h1>
+<h1>zapret2-tui package repositories</h1>
+
+<h2>Arch Linux (pacman)</h2>
+<p>A signed binary repository. Import the key and add the repository:</p>
+<pre>
+curl -fsSL https://kliar-creator.github.io/zapret2-tui/arch/key.gpg -o /tmp/zapret2-tui-key.gpg
+sudo pacman-key --add /tmp/zapret2-tui-key.gpg
+sudo pacman-key --lsign-key 0E08B0F99C70E654CEC23D3B73B648FB98AC1FA3
+printf '\n[zapret2-tui]\nSigLevel = Required DatabaseRequired\nServer = https://kliar-creator.github.io/zapret2-tui/arch/$arch\n' | sudo tee -a /etc/pacman.conf
+sudo pacman -Syu zapret2-tui
+</pre>
+<p>Key fingerprint: <code>0E08 B0F9 9C70 E654 CEC2 3D3B 73B6 48FB 98AC 1FA3</code></p>
+
+<h2>Debian / Ubuntu (APT)</h2>
 <p>Add the repository and install the package:</p>
 <pre>
 sudo install -d /usr/share/keyrings
@@ -11,6 +24,9 @@ echo "deb [arch=amd64 signed-by=/usr/share/keyrings/zapret2-tui.gpg] https://kli
 sudo apt update
 sudo apt install zapret2-tui
 </pre>
+<p>Key fingerprint: <code>0E08 B0F9 9C70 E654 CEC2 3D3B 73B6 48FB 98AC 1FA3</code></p>
+
 <p>Project: <a href="https://github.com/Kliar-creator/zapret2-tui">https://github.com/Kliar-creator/zapret2-tui</a></p>
+<p>AUR registration is temporarily closed. The AUR submission files are ready in the project's <code>packaging/arch</code> directory.</p>
 </body>
 </html>
