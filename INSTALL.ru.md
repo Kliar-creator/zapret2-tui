@@ -2,7 +2,7 @@
 
 [English](INSTALL.md) | [Русский](INSTALL.ru.md)
 
-Пошаговая установка **zaprettui** и zapret2 в Linux с systemd. Краткая версия
+Пошаговая установка **zapret2-tui** и zapret2 в Linux с systemd. Краткая версия
 есть в [README](README.md).
 
 ## Требования
@@ -10,14 +10,14 @@
 | Компонент | Зачем | Примечание |
 |---|---|---|
 | Linux + systemd | управление сервисом | для юнита `zapret2` используется `systemctl` |
-| Rust 1.75+ и Cargo | сборка `zaprettui` | проще всего через [rustup](https://rustup.rs) |
+| Rust 1.75+ и Cargo | сборка `zapret2-tui` | проще всего через [rustup](https://rustup.rs) |
 | `git`, `make`, `gcc` | установка/сборка zapret2 | нужны, только если zapret2 ещё не установлен |
 | `nftables` (или `iptables`) | firewall-бэкенд zapret2 | предпочтителен `nftables` |
 | `ipset`, `libnetfilter_queue` | зависимости zapret2 | для сборки нужны заголовки |
 | `curl` | вкладка «Тесты», rustup | |
 | `nslookup` или `host` | `blockcheck2.sh` | пакеты `bind` / `dnsutils` / `bind-utils` |
 | NetworkManager (`nmcli`) | действие «Применить DNS» | необязательно, только для смены DNS из TUI |
-| группа `systemd-journal` или root | чтение логов без `sudo` | с `sudo zaprettui` работает всегда |
+| группа `systemd-journal` или root | чтение логов без `sudo` | с `sudo zapret2-tui` работает всегда |
 
 Для управления сервисом, записи `/opt/zapret2/config` и установки zapret2 нужны
 права root.
@@ -67,7 +67,7 @@ rustc --version   # должно быть 1.75 или новее
 cargo --version
 ```
 
-## 2. Установите zaprettui
+## 2. Установите zapret2-tui
 
 ### Arch Linux (pacman)
 
@@ -91,7 +91,7 @@ makepkg -si
 ```
 
 Чтобы только собрать пакет без установки, выполните `makepkg`, затем
-`sudo pacman -U zapret2-tui-0.1.0-1-x86_64.pkg.tar.zst`. Удаление:
+`sudo pacman -U zapret2-tui-0.1.1-1-x86_64.pkg.tar.zst`. Удаление:
 `sudo pacman -Rns zapret2-tui`.
 
 Пакет также подготовлен для AUR. Регистрация в AUR временно закрыта; после
@@ -111,7 +111,7 @@ sudo apt install zapret2-tui
 [GitHub Releases](https://github.com/Kliar-creator/zapret2-tui/releases):
 
 ```bash
-sudo apt install ./zapret2-tui_0.1.0-1_amd64.deb
+sudo apt install ./zapret2-tui_0.1.1-1_amd64.deb
 ```
 
 Собрать `.deb` самостоятельно на Debian/Ubuntu:
@@ -129,14 +129,14 @@ cd zapret2-tui
 ```
 
 `install.sh` собирает release-бинарник с `--locked` и устанавливает его в
-`/usr/local/bin/zaprettui`. Если скрипт запущен не от root, для копирования
+`/usr/local/bin/zapret2-tui`. Если скрипт запущен не от root, для копирования
 используется `sudo`. Для установки в другой системный префикс запустите скрипт
 от root, например `sudo PREFIX=/opt/zapret2-tui ./install.sh`.
 
 Проверьте результат:
 
 ```bash
-zaprettui --version
+zapret2-tui --version
 ```
 
 ### Из исходников (для пользователя, без root)
@@ -145,14 +145,14 @@ zaprettui --version
 git clone https://github.com/Kliar-creator/zapret2-tui.git
 cd zapret2-tui
 cargo build --release --locked
-install -Dm755 target/release/zaprettui "$HOME/.local/bin/zaprettui"
+install -Dm755 target/release/zapret2-tui "$HOME/.local/bin/zapret2-tui"
 ```
 
 Убедитесь, что `$HOME/.local/bin` есть в `PATH`. Для root-режима вызывайте
 бинарник по полному пути, потому что `sudo` обычно сбрасывает `PATH`:
 
 ```bash
-sudo "$(command -v zaprettui)"
+sudo "$(command -v zapret2-tui)"
 ```
 
 ## 4. Установите zapret2
@@ -162,7 +162,7 @@ sudo "$(command -v zaprettui)"
 Запустите TUI от root:
 
 ```bash
-sudo zaprettui
+sudo zapret2-tui
 ```
 
 1. Откройте **Обзор** (вкладка `1`).
@@ -194,7 +194,7 @@ journalctl -u zapret2 -n 20 --no-pager
 Запустите приложение с правами root:
 
 ```bash
-sudo zaprettui
+sudo zapret2-tui
 ```
 
 1. Откройте **Стратегия** (вкладка `2`).
@@ -222,7 +222,7 @@ git pull --ff-only
 ```
 
 Сам zapret2 обновляется через **Обзор → Обновить zapret2** внутри
-`sudo zaprettui`. TUI выполнит `git fetch`/`git reset --hard origin/master`,
+`sudo zapret2-tui`. TUI выполнит `git fetch`/`git reset --hard origin/master`,
 пересоберёт zapret2 и перезапустит сервис.
 
 ## Удаление
@@ -230,9 +230,9 @@ git pull --ff-only
 Удалить TUI:
 
 ```bash
-sudo rm -f /usr/local/bin/zaprettui
-rm -f "$HOME/.local/bin/zaprettui"
-rm -rf "$HOME/.config/zaprettui"
+sudo rm -f /usr/local/bin/zapret2-tui
+rm -f "$HOME/.local/bin/zapret2-tui"
+rm -rf "$HOME/.config/zapret2-tui"
 ```
 
 zapret2 удаляется своим скриптом:
@@ -247,7 +247,7 @@ sudo /opt/zapret2/uninstall_easy.sh
 |---|---|
 | `cargo: command not found` | Установите Rust через rustup и откройте новый терминал или выполните `source "$HOME/.cargo/env"` |
 | Версия Rust слишком старая | `rustup update stable`; пакеты `rustc` в дистрибутивах часто старше 1.75 |
-| `sudo zaprettui: command not found` при установке для пользователя | Используйте `sudo "$(command -v zaprettui)"` или установите системно через `./install.sh` |
+| `sudo zapret2-tui: command not found` при установке для пользователя | Используйте `sudo "$(command -v zapret2-tui)"` или установите системно через `./install.sh` |
 | Permission denied при записи config/управлении сервисом | Запускайте TUI через `sudo`: для записи `config` и systemd нужны права root |
 | Не найден `libnetfilter_queue` | Установите `libnetfilter_queue` (Arch), `libnetfilter-queue-dev` (Debian) или `libnetfilter_queue-devel` (Fedora) |
 | `/opt/zapret2 exists, but it is not a git repository` | Переместите или удалите `/opt/zapret2` вручную и повторите установку |

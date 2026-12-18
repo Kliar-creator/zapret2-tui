@@ -2,7 +2,7 @@
 
 [English](INSTALL.md) | [Русский](INSTALL.ru.md)
 
-This guide walks through installing **zaprettui** and zapret2 on a Linux system
+This guide walks through installing **zapret2-tui** and zapret2 on a Linux system
 with systemd. The short version is in the [README](README.en.md).
 
 ## Requirements
@@ -10,14 +10,14 @@ with systemd. The short version is in the [README](README.en.md).
 | Component | Why | Notes |
 |---|---|---|
 | Linux + systemd | service management | `systemctl` is used for the `zapret2` unit |
-| Rust 1.75+ and Cargo | build `zaprettui` | easiest via [rustup](https://rustup.rs) |
+| Rust 1.75+ and Cargo | build `zapret2-tui` | easiest via [rustup](https://rustup.rs) |
 | `git`, `make`, `gcc` | install/build zapret2 | only if zapret2 is not installed yet |
 | `nftables` (or `iptables`) | firewall backend for zapret2 | `nftables` is preferred |
 | `ipset`, `libnetfilter_queue` | zapret2 dependencies | headers are needed to build zapret2 |
 | `curl` | Tests tab, rustup | |
 | `nslookup` or `host` | `blockcheck2.sh` | package `bind` / `dnsutils` / `bind-utils` |
 | NetworkManager (`nmcli`) | "Apply DNS" action | optional, only for changing DNS from the TUI |
-| `systemd-journal` group or root | read logs without `sudo` | `sudo zaprettui` always works |
+| `systemd-journal` group or root | read logs without `sudo` | `sudo zapret2-tui` always works |
 
 Root privileges are required to control the service, write `/opt/zapret2/config`
 and install zapret2.
@@ -67,7 +67,7 @@ rustc --version   # must be 1.75 or newer
 cargo --version
 ```
 
-## 2. Install zaprettui
+## 2. Install zapret2-tui
 
 ### Arch Linux (pacman)
 
@@ -91,7 +91,7 @@ makepkg -si
 ```
 
 To build without installing, run `makepkg` and then
-`sudo pacman -U zapret2-tui-0.1.0-1-x86_64.pkg.tar.zst`. Remove the package with
+`sudo pacman -U zapret2-tui-0.1.1-1-x86_64.pkg.tar.zst`. Remove the package with
 `sudo pacman -Rns zapret2-tui`.
 
 The same package is prepared for the AUR. AUR registration is temporarily
@@ -112,7 +112,7 @@ Or install a single `.deb` from
 [GitHub Releases](https://github.com/Kliar-creator/zapret2-tui/releases):
 
 ```bash
-sudo apt install ./zapret2-tui_0.1.0-1_amd64.deb
+sudo apt install ./zapret2-tui_0.1.1-1_amd64.deb
 ```
 
 To build the `.deb` yourself on Debian/Ubuntu:
@@ -130,14 +130,14 @@ cd zapret2-tui
 ```
 
 `install.sh` builds the release binary with `--locked` and installs it to
-`/usr/local/bin/zaprettui`. It uses `sudo` for the copy when it is not run as
+`/usr/local/bin/zapret2-tui`. It uses `sudo` for the copy when it is not run as
 root. To install to a different system prefix, run it as root, for example
 `sudo PREFIX=/opt/zapret2-tui ./install.sh`.
 
 Check the result:
 
 ```bash
-zaprettui --version
+zapret2-tui --version
 ```
 
 ### From source (user-local, without root)
@@ -146,14 +146,14 @@ zaprettui --version
 git clone https://github.com/Kliar-creator/zapret2-tui.git
 cd zapret2-tui
 cargo build --release --locked
-install -Dm755 target/release/zaprettui "$HOME/.local/bin/zaprettui"
+install -Dm755 target/release/zapret2-tui "$HOME/.local/bin/zapret2-tui"
 ```
 
 Make sure `$HOME/.local/bin` is in your `PATH`. For the root mode, call the
 binary by its full path because `sudo` normally resets `PATH`:
 
 ```bash
-sudo "$(command -v zaprettui)"
+sudo "$(command -v zapret2-tui)"
 ```
 
 ## 4. Install zapret2
@@ -163,7 +163,7 @@ If zapret2 is already installed in `/opt/zapret2`, skip to the next step.
 Start the TUI as root:
 
 ```bash
-sudo zaprettui
+sudo zapret2-tui
 ```
 
 1. Open **Overview** (tab `1`).
@@ -195,7 +195,7 @@ journalctl -u zapret2 -n 20 --no-pager
 Start the app with root privileges:
 
 ```bash
-sudo zaprettui
+sudo zapret2-tui
 ```
 
 1. Open **Strategy** (tab `2`).
@@ -220,7 +220,7 @@ git pull --ff-only
 ./install.sh
 ```
 
-Update zapret2 itself from **Overview → Update zapret2** inside `sudo zaprettui`.
+Update zapret2 itself from **Overview → Update zapret2** inside `sudo zapret2-tui`.
 The TUI runs `git fetch`/`git reset --hard origin/master`, rebuilds zapret2 and
 restarts the service.
 
@@ -229,9 +229,9 @@ restarts the service.
 Remove the TUI:
 
 ```bash
-sudo rm -f /usr/local/bin/zaprettui
-rm -f "$HOME/.local/bin/zaprettui"
-rm -rf "$HOME/.config/zaprettui"
+sudo rm -f /usr/local/bin/zapret2-tui
+rm -f "$HOME/.local/bin/zapret2-tui"
+rm -rf "$HOME/.config/zapret2-tui"
 ```
 
 zapret2 is removed with its own script:
@@ -246,7 +246,7 @@ sudo /opt/zapret2/uninstall_easy.sh
 |---|---|
 | `cargo: command not found` | Install Rust with rustup and open a new shell or run `source "$HOME/.cargo/env"` |
 | Rust version is too old | `rustup update stable`; distro Rust packages are often older than 1.75 |
-| `sudo zaprettui: command not found` with a user-local install | Use `sudo "$(command -v zaprettui)"` or install system-wide with `./install.sh` |
+| `sudo zapret2-tui: command not found` with a user-local install | Use `sudo "$(command -v zapret2-tui)"` or install system-wide with `./install.sh` |
 | Permission denied on service/config | Run the TUI through `sudo`; it needs root to write `config` and manage systemd |
 | `libnetfilter_queue` missing | Install `libnetfilter_queue` (Arch), `libnetfilter-queue-dev` (Debian) or `libnetfilter_queue-devel` (Fedora) |
 | `/opt/zapret2 exists, but it is not a git repository` | Move or remove `/opt/zapret2` manually, then retry the install |

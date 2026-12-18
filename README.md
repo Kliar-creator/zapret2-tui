@@ -6,7 +6,7 @@
 [![CI](https://github.com/Kliar-creator/zapret2-tui/actions/workflows/ci.yml/badge.svg)](https://github.com/Kliar-creator/zapret2-tui/actions/workflows/ci.yml)
 [![Rust](https://img.shields.io/badge/rust-1.75%2B-orange.svg)](https://www.rust-lang.org/)
 
-**`zaprettui`** — терминальный интерфейс для управления
+**`zapret2-tui`** — терминальный интерфейс для управления
 [zapret2](https://github.com/bol-van/zapret2) (`nfqws2`) на Linux. Сервис,
 стратегии обхода DPI, hostlist-ы, журнал и проверка доступности сайтов —
 в одном окне.
@@ -139,7 +139,7 @@ sudo apt install zapret2-tui
 [GitHub Releases](https://github.com/Kliar-creator/zapret2-tui/releases):
 
 ```bash
-sudo apt install ./zapret2-tui_0.1.0-1_amd64.deb
+sudo apt install ./zapret2-tui_0.1.1-1_amd64.deb
 ```
 
 ### Из исходников
@@ -148,35 +148,35 @@ sudo apt install ./zapret2-tui_0.1.0-1_amd64.deb
 git clone https://github.com/Kliar-creator/zapret2-tui.git
 cd zapret2-tui
 ./install.sh
-sudo zaprettui
+sudo zapret2-tui
 ```
 
 `install.sh` собирает release-бинарник и устанавливает его в
-`/usr/local/bin/zaprettui` (переменная `PREFIX` учитывается).
+`/usr/local/bin/zapret2-tui` (переменная `PREFIX` учитывается).
 
 Ручная установка:
 
 ```bash
 cargo build --release --locked
-sudo install -Dm755 target/release/zaprettui /usr/local/bin/zaprettui
+sudo install -Dm755 target/release/zapret2-tui /usr/local/bin/zapret2-tui
 ```
 
 Установка только для текущего пользователя (без root):
 
 ```bash
 cargo build --release --locked
-install -Dm755 target/release/zaprettui ~/.local/bin/zaprettui
+install -Dm755 target/release/zapret2-tui ~/.local/bin/zapret2-tui
 ```
 
 Убедитесь, что `~/.local/bin` есть в `PATH`. Для root-режима используйте
-`sudo "$(command -v zaprettui)"` либо установите бинарник системно, чтобы
-работала команда `sudo zaprettui`.
+`sudo "$(command -v zapret2-tui)"` либо установите бинарник системно, чтобы
+работала команда `sudo zapret2-tui`.
 
 Запуск из исходников:
 
 ```bash
 cargo run --release
-sudo ./target/release/zaprettui
+sudo ./target/release/zapret2-tui
 ```
 
 ## Быстрый старт
@@ -184,7 +184,7 @@ sudo ./target/release/zaprettui
 1. Запустите приложение с правами root:
 
    ```bash
-   sudo zaprettui
+   sudo zapret2-tui
    ```
 
 2. Если zapret2 ещё не установлен, откройте **Обзор → Установить zapret2**.
@@ -248,11 +248,11 @@ live-режим; `c` — очистить экран (журнал не удал
 
 ## Настройки и переменные окружения
 
-Настройки хранятся в `~/.config/zaprettui/settings.conf`
+Настройки хранятся в `~/.config/zapret2-tui/settings.conf`
 (учитывается `$XDG_CONFIG_HOME`):
 
 ```ini
-# zaprettui settings
+# zapret2-tui settings
 lang=ru
 confirm=1
 dry_run=1
@@ -265,7 +265,7 @@ dns=system
 | Переменная | Значение |
 |---|---|
 | `ZAPRET2_DIR` | каталог установки zapret2 (по умолчанию `/opt/zapret2`) |
-| `ZAPRETTUI_LANG` | начальный язык интерфейса: `ru` или `en` |
+| `ZAPRET2_TUI_LANG` | начальный язык интерфейса: `ru` или `en` |
 | `EDITOR` / `VISUAL` | редактор, если в настройках выбран `auto` |
 
 Действие **Проверить DNS** разрешает `www.youtube.com` через системный

@@ -1092,7 +1092,7 @@ fn draw_settings(frame: &mut Frame, area: Rect, app: &App) {
         tr(" О программе ", " About "),
         Style::new().fg(ACCENT2).bold(),
     )));
-    info.push(Line::from(format!("  zaprettui {}", app.info.version)));
+    info.push(Line::from(format!("  zapret2-tui {}", app.info.version)));
     info.push(Line::from(format!(
         "  {}: {}",
         tr("Настройки", "Settings"),
@@ -1122,8 +1122,8 @@ fn draw_help(frame: &mut Frame, area: Rect, app: &App) {
     let text = vec![
         Line::from(Span::styled(
             tr(
-                "zaprettui — терминальный интерфейс для zapret2 / nfqws2",
-                "zaprettui — terminal UI for zapret2 / nfqws2",
+                "zapret2-tui — терминальный интерфейс для zapret2 / nfqws2",
+                "zapret2-tui — terminal UI for zapret2 / nfqws2",
             ),
             Style::new().fg(ACCENT).bold(),
         )),
@@ -1221,8 +1221,8 @@ fn draw_help(frame: &mut Frame, area: Rect, app: &App) {
             "  ↑/↓              — select a setting, ←/→ or Enter — change",
         )),
         Line::from(tr(
-            "  Язык            — русский / English (сохраняется в ~/.config/zaprettui)",
-            "  Language        — Russian / English (saved in ~/.config/zaprettui)",
+            "  Язык            — русский / English (сохраняется в ~/.config/zapret2-tui)",
+            "  Language        — Russian / English (saved in ~/.config/zapret2-tui)",
         )),
         Line::from(tr(
             "  Проверить DNS   — покажет, какой резолвер подменяет ответы",
@@ -1242,11 +1242,11 @@ fn draw_help(frame: &mut Frame, area: Rect, app: &App) {
             "  • Root is required for the service, config writes, install and editing:",
         )),
         Line::from(Span::styled(
-            "      sudo \"$(command -v zaprettui)\"   # ~/.local/bin",
+            "      sudo \"$(command -v zapret2-tui)\"   # ~/.local/bin",
             Style::new().fg(TEXT).bold(),
         )),
         Line::from(Span::styled(
-            "      sudo zaprettui                   # /usr/local/bin",
+            "      sudo zapret2-tui                   # /usr/local/bin",
             Style::new().fg(TEXT).bold(),
         )),
         Line::from(tr(
@@ -1274,7 +1274,7 @@ fn draw_help(frame: &mut Frame, area: Rect, app: &App) {
             ),
         ]),
         Line::from(vec![
-            Span::styled(tr("  Версия zaprettui: ", "  zaprettui version: "), dim()),
+            Span::styled(tr("  Версия zapret2-tui: ", "  zapret2-tui version: "), dim()),
             Span::styled(app.info.version.clone(), Style::new().fg(TEXT)),
             Span::styled("   zapret2: ", dim()),
             Span::styled(

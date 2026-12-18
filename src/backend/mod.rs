@@ -175,7 +175,8 @@ impl Ctx {
             let err = String::from_utf8_lossy(&out.stderr);
             if err.contains("password is required") || err.contains("sudo") {
                 return Err(
-                    "нужны права root (нет кэша sudo). Запустите TUI через: sudo zaprettui".into(),
+                    "нужны права root (нет кэша sudo). Запустите TUI через: sudo zapret2-tui"
+                        .into(),
                 );
             }
             return Err(format!(
@@ -228,7 +229,7 @@ fn run_command(
         let err = err.trim();
         if err.contains("password is required") {
             return Err(
-                "нужны права root (нет кэша sudo). Запустите TUI через: sudo zaprettui".into(),
+                "нужны права root (нет кэша sudo). Запустите TUI через: sudo zapret2-tui".into(),
             );
         }
         return Err(if err.is_empty() {
@@ -380,7 +381,7 @@ pub fn install_or_update(
 ) -> Result<String, String> {
     if !ctx.is_root {
         return Err(
-            "установка и обновление требуют root. Запустите TUI через: sudo zaprettui".into(),
+            "установка и обновление требуют root. Запустите TUI через: sudo zapret2-tui".into(),
         );
     }
     if ctx.root.join(".git").is_dir() {

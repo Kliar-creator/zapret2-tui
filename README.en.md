@@ -6,7 +6,7 @@
 [![CI](https://github.com/Kliar-creator/zapret2-tui/actions/workflows/ci.yml/badge.svg)](https://github.com/Kliar-creator/zapret2-tui/actions/workflows/ci.yml)
 [![Rust](https://img.shields.io/badge/rust-1.75%2B-orange.svg)](https://www.rust-lang.org/)
 
-**`zaprettui`** is a terminal UI for managing [zapret2](https://github.com/bol-van/zapret2)
+**`zapret2-tui`** is a terminal UI for managing [zapret2](https://github.com/bol-van/zapret2)
 (`nfqws2`) on Linux. It brings the service, DPI-bypass strategies, hostlists,
 logs and connectivity checks into one window.
 
@@ -138,7 +138,7 @@ A standalone `.deb` is also attached to
 [GitHub Releases](https://github.com/Kliar-creator/zapret2-tui/releases):
 
 ```bash
-sudo apt install ./zapret2-tui_0.1.0-1_amd64.deb
+sudo apt install ./zapret2-tui_0.1.1-1_amd64.deb
 ```
 
 ### From source
@@ -147,35 +147,35 @@ sudo apt install ./zapret2-tui_0.1.0-1_amd64.deb
 git clone https://github.com/Kliar-creator/zapret2-tui.git
 cd zapret2-tui
 ./install.sh
-sudo zaprettui
+sudo zapret2-tui
 ```
 
 `install.sh` builds a release binary and installs it to
-`/usr/local/bin/zaprettui` (`PREFIX` is respected).
+`/usr/local/bin/zapret2-tui` (`PREFIX` is respected).
 
 Manual installation:
 
 ```bash
 cargo build --release --locked
-sudo install -Dm755 target/release/zaprettui /usr/local/bin/zaprettui
+sudo install -Dm755 target/release/zapret2-tui /usr/local/bin/zapret2-tui
 ```
 
 User-local installation (without root):
 
 ```bash
 cargo build --release --locked
-install -Dm755 target/release/zaprettui ~/.local/bin/zaprettui
+install -Dm755 target/release/zapret2-tui ~/.local/bin/zapret2-tui
 ```
 
 Make sure `~/.local/bin` is in `PATH`. For the root mode use
-`sudo "$(command -v zaprettui)"`, or install the binary system-wide so that
-`sudo zaprettui` works.
+`sudo "$(command -v zapret2-tui)"`, or install the binary system-wide so that
+`sudo zapret2-tui` works.
 
 Run from the source tree:
 
 ```bash
 cargo run --release
-sudo ./target/release/zaprettui
+sudo ./target/release/zapret2-tui
 ```
 
 ## Quick start
@@ -183,7 +183,7 @@ sudo ./target/release/zaprettui
 1. Start the app with root privileges:
 
    ```bash
-   sudo zaprettui
+   sudo zapret2-tui
    ```
 
 2. If zapret2 is not installed yet, open **Overview → Install zapret2**. The app
@@ -243,11 +243,11 @@ from reaching the queue.
 
 ## Settings and environment
 
-Settings are stored in `~/.config/zaprettui/settings.conf`
+Settings are stored in `~/.config/zapret2-tui/settings.conf`
 (`$XDG_CONFIG_HOME` is respected):
 
 ```ini
-# zaprettui settings
+# zapret2-tui settings
 lang=ru
 confirm=1
 dry_run=1
@@ -260,7 +260,7 @@ dns=system
 | Variable | Meaning |
 |---|---|
 | `ZAPRET2_DIR` | zapret2 installation directory (default `/opt/zapret2`) |
-| `ZAPRETTUI_LANG` | initial UI language: `ru` or `en` |
+| `ZAPRET2_TUI_LANG` | initial UI language: `ru` or `en` |
 | `EDITOR` / `VISUAL` | editor used when the editor setting is `auto` |
 
 The **Check DNS** action resolves `www.youtube.com` through the system resolver,

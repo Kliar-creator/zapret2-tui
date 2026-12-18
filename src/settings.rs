@@ -1,4 +1,4 @@
-//! User settings persisted in `~/.config/zaprettui/settings.conf`.
+//! User settings persisted in `~/.config/zapret2-tui/settings.conf`.
 
 use std::env;
 use std::fs;
@@ -186,7 +186,7 @@ impl Default for Settings {
 impl Settings {
     pub fn load() -> Self {
         let mut s = Settings::default();
-        if let Ok(env_lang) = env::var("ZAPRETTUI_LANG") {
+        if let Ok(env_lang) = env::var("ZAPRET2_TUI_LANG") {
             if let Some(lang) = Lang::from_code(&env_lang) {
                 s.lang = lang;
             }
@@ -256,7 +256,7 @@ impl Settings {
             })?;
         }
         let text = format!(
-            "# zaprettui settings\n\
+            "# zapret2-tui settings\n\
              lang={}\n\
              confirm={}\n\
              dry_run={}\n\
@@ -287,7 +287,7 @@ impl Settings {
         } else {
             user_home()?.join(".config")
         };
-        Some(base.join("zaprettui").join("settings.conf"))
+        Some(base.join("zapret2-tui").join("settings.conf"))
     }
 
     pub fn log_interval(&self) -> Option<std::time::Duration> {

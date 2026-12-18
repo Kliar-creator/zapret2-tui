@@ -835,8 +835,8 @@ impl App {
             9 => {
                 self.ask(
                     tr(
-                        "Сбросить все настройки zaprettui?",
-                        "Reset all zaprettui settings?",
+                        "Сбросить все настройки zapret2-tui?",
+                        "Reset all zapret2-tui settings?",
                     )
                     .to_string(),
                     ConfirmAction::ResetSettings,

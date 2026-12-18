@@ -29,7 +29,7 @@ fi
 STAGE=$(mktemp -d)
 trap 'rm -rf "$STAGE"' EXIT
 
-install -Dm755 target/release/zaprettui "$STAGE/usr/bin/zaprettui"
+install -Dm755 target/release/zapret2-tui "$STAGE/usr/bin/zapret2-tui"
 install -Dm644 LICENSE "$STAGE/usr/share/doc/$PKG/copyright"
 install -Dm644 README.md "$STAGE/usr/share/doc/$PKG/README.md"
 install -Dm644 README.en.md "$STAGE/usr/share/doc/$PKG/README.en.md"

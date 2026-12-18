@@ -13,11 +13,11 @@ use ratatui::DefaultTerminal;
 use app::App;
 
 const USAGE: &str = "\
-zaprettui — терминальный интерфейс для zapret2 (nfqws2)
+zapret2-tui — терминальный интерфейс для zapret2 (nfqws2)
 
 ИСПОЛЬЗОВАНИЕ:
-    sudo zaprettui            # полный доступ (сервис, config, установка)
-    zaprettui                 # просмотр без root
+    sudo zapret2-tui          # полный доступ (сервис, config, установка)
+    zapret2-tui               # просмотр без root
 
 ПЕРЕМЕННЫЕ ОКРУЖЕНИЯ:
     ZAPRET2_DIR=/opt/zapret2  каталог установки zapret2
@@ -36,7 +36,7 @@ fn main() -> io::Result<()> {
         return Ok(());
     }
     if args.iter().any(|a| a == "-V" || a == "--version") {
-        println!("zaprettui {}", env!("CARGO_PKG_VERSION"));
+        println!("zapret2-tui {}", env!("CARGO_PKG_VERSION"));
         return Ok(());
     }
 

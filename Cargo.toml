@@ -1,6 +1,6 @@
 [package]
 name = "zapret2-tui"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 rust-version = "1.75"
 description = "Terminal UI for zapret2 (nfqws2) DPI bypass on Linux"
@@ -11,7 +11,7 @@ keywords = ["zapret", "dpi", "tui", "nfqws", "linux"]
 categories = ["command-line-utilities", "network-programming"]
 
 [[bin]]
-name = "zaprettui"
+name = "zapret2-tui"
 path = "src/main.rs"
 
 [dependencies]
