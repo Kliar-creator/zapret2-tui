@@ -1,0 +1,24 @@
+[package]
+name = "zapret2-tui"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+description = "Terminal UI for zapret2 (nfqws2) DPI bypass on Linux"
+license = "MIT"
+repository = "https://github.com/Kliar-creator/zapret2-tui"
+readme = "README.md"
+keywords = ["zapret", "dpi", "tui", "nfqws", "linux"]
+categories = ["command-line-utilities", "network-programming"]
+
+[[bin]]
+name = "zaprettui"
+path = "src/main.rs"
+
+[dependencies]
+ratatui = "0.29"
+crossterm = "0.28"
+
+[profile.release]
+lto = true
+strip = true
+codegen-units = 1
