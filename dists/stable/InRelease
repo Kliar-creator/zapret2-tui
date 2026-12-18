@@ -1,0 +1,33 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA256
+
+Architectures: amd64
+Codename: stable
+Components: main
+Date: Fri, 18 Dec 2026 11:18:11 +0000
+Label: zapret2-tui
+Origin: zapret2-tui
+Suite: stable
+MD5Sum:
+ 537c9a107f1569031675425b3ccc5441              146 Release
+ 89e400544773819608f802cf58e4dced              820 main/binary-amd64/Packages
+ 8723704d0ccd76dd2992137743d09249              550 main/binary-amd64/Packages.gz
+SHA1:
+ 8b3591c7aec98f5a4f02e86804176c64a5599a12              146 Release
+ 0c261f28d6a473c44fe8e38012d97a6273b63d98              820 main/binary-amd64/Packages
+ 428527cd80abb3b3c7a2dbcf66f4f7441167a380              550 main/binary-amd64/Packages.gz
+SHA256:
+ ae86f3c85f022b97c72e043b75b118f7c64504374fa3c3aeadaebe04f5a41bd1              146 Release
+ 99acd5216b1115e4e4248fe284d04595b6cb3fd8b22a58ba497cef3a64b0429f              820 main/binary-amd64/Packages
+ 2fdf246016a2d82938eeecd48c3f3263f4f5ed0816375040842cae4a3c776974              550 main/binary-amd64/Packages.gz
+SHA512:
+ 3b22488e7bc50ac507d8b2656185f8033bfb7b2e563c45851fca3b811bf10d6f3070f4d057f10b36a44415f7f009a68ff7f9ec7a85eaf51c4c580775b5098e6d              146 Release
+ f77ed8c2fc5769a619239b94c49e153aa5e0c363e1b1c99cf22fc62d1de45e3cb90bba56a12f8bad02fe007fcf6eb6ed3a7f0621b1ee50afbedc02b9b61967ef              820 main/binary-amd64/Packages
+ 5c1ae19bb3413c80490d5c401e97d7a0dbe43b13778b216aa6891710b40e59143c069736e0e85e4523cf7ff43700d91b720803e72d5328ffd136621a2bebb6d0              550 main/binary-amd64/Packages.gz
+-----BEGIN PGP SIGNATURE-----
+
+iHUEARYIAB0WIQQOCLD5nHDmVM7CPTtztkj7mKwfowUCayUWcwAKCRBztkj7mKwf
+o4OvAQCg/efpOX6XXoIiJkfw3RmlKgSIsDDj/qBA3lO75kWeCwD+MvR22+8DlCG3
+eXq4gS5QA1JL3qsSKIBkYlKU5eurvAw=
+=+jZG
+-----END PGP SIGNATURE-----
