@@ -67,9 +67,44 @@ rustc --version   # должно быть 1.75 или новее
 cargo --version
 ```
 
-## 2. Соберите и установите zaprettui
+## 2. Установите zaprettui
 
-### Системная установка (рекомендуется)
+### Arch Linux (pacman)
+
+```bash
+git clone https://github.com/Kliar-creator/zapret2-tui.git
+cd zapret2-tui/packaging/arch
+makepkg -si
+```
+
+Пакет называется `zapret2-tui`. Чтобы только собрать пакет без установки,
+выполните `makepkg`, затем `sudo pacman -U zapret2-tui-0.1.0-1-x86_64.pkg.tar.zst`.
+После публикации в AUR пакет ставится через `yay -S zapret2-tui`.
+
+### Debian / Ubuntu (APT-репозиторий)
+
+```bash
+sudo install -d /usr/share/keyrings
+curl -fsSL https://kliar-creator.github.io/zapret2-tui/key.gpg | sudo gpg --dearmor -o /usr/share/keyrings/zapret2-tui.gpg
+echo "deb [arch=amd64 signed-by=/usr/share/keyrings/zapret2-tui.gpg] https://kliar-creator.github.io/zapret2-tui stable main" | sudo tee /etc/apt/sources.list.d/zapret2-tui.list
+sudo apt update
+sudo apt install zapret2-tui
+```
+
+Либо установите отдельный `.deb` из
+[GitHub Releases](https://github.com/Kliar-creator/zapret2-tui/releases):
+
+```bash
+sudo apt install ./zapret2-tui_0.1.0-1_amd64.deb
+```
+
+Собрать `.deb` самостоятельно на Debian/Ubuntu:
+
+```bash
+./packaging/debian/build-deb.sh
+```
+
+### Из исходников (системная установка, рекомендуется)
 
 ```bash
 git clone https://github.com/Kliar-creator/zapret2-tui.git
@@ -88,7 +123,7 @@ cd zapret2-tui
 zaprettui --version
 ```
 
-### Установка для пользователя без root
+### Из исходников (для пользователя, без root)
 
 ```bash
 git clone https://github.com/Kliar-creator/zapret2-tui.git
@@ -104,7 +139,7 @@ install -Dm755 target/release/zaprettui "$HOME/.local/bin/zaprettui"
 sudo "$(command -v zaprettui)"
 ```
 
-## 3. Установите zapret2
+## 4. Установите zapret2
 
 Если zapret2 уже установлен в `/opt/zapret2`, переходите к следующему шагу.
 
@@ -138,7 +173,7 @@ systemctl is-active zapret2
 journalctl -u zapret2 -n 20 --no-pager
 ```
 
-## 4. Первый запуск и стратегия
+## 5. Первый запуск и стратегия
 
 Запустите приложение с правами root:
 

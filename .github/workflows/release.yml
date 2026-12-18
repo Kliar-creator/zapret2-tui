@@ -1,0 +1,127 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build .deb
+        run: ./packaging/debian/build-deb.sh
+
+      - name: Create or update GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="$GITHUB_REF_NAME"
+          VERSION="${TAG#v}"
+          DEB="dist/zapret2-tui_${VERSION}-1_amd64.deb"
+          test -f "$DEB"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$DEB" --clobber
+          else
+            gh release create "$TAG" "$DEB" \
+              --title "zapret2-tui $VERSION" --generate-notes
+          fi
+
+      - name: Checkout APT repository
+        uses: actions/checkout@v7
+        with:
+          ref: gh-pages
+          path: apt-repo
+          fetch-depth: 0
+
+      - name: Install APT tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y apt-utils dpkg-dev gnupg
+
+      - name: Update APT repository
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${GPG_PRIVATE_KEY:-}" ]; then
+            echo "error: APT_GPG_PRIVATE_KEY secret is not set" >&2
+            exit 1
+          fi
+          VERSION="${GITHUB_REF_NAME#v}"
+          mkdir -p apt-repo/pool/main/z/zapret2-tui
+          cp "dist/zapret2-tui_${VERSION}-1_amd64.deb" \
+            apt-repo/pool/main/z/zapret2-tui/
+
+          cd apt-repo
+          mkdir -p dists/stable/main/binary-amd64
+          dpkg-scanpackages --multiversion pool \
+            > dists/stable/main/binary-amd64/Packages
+          gzip -9nc dists/stable/main/binary-amd64/Packages \
+            > dists/stable/main/binary-amd64/Packages.gz
+          apt-ftparchive \
+            -o APT::FTPArchive::Release::Origin=zapret2-tui \
+            -o APT::FTPArchive::Release::Label=zapret2-tui \
+            -o APT::FTPArchive::Release::Suite=stable \
+            -o APT::FTPArchive::Release::Codename=stable \
+            -o APT::FTPArchive::Release::Architectures=amd64 \
+            -o APT::FTPArchive::Release::Components=main \
+            release dists/stable > dists/stable/Release
+
+          export GNUPGHOME="$(mktemp -d)"
+          chmod 700 "$GNUPGHOME"
+          printf '%s' "$GPG_PRIVATE_KEY" | gpg --batch --import
+          gpg --batch --yes --pinentry-mode loopback --passphrase '' \
+            --clearsign -o dists/stable/InRelease dists/stable/Release
+          gpg --batch --yes --pinentry-mode loopback --passphrase '' \
+            --armor --detach-sign -o dists/stable/Release.gpg \
+            dists/stable/Release
+          cp ../packaging/apt/zapret2-tui-archive-keyring.asc key.gpg
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "APT repository is already up to date"
+          else
+            git commit -m "Publish ${GITHUB_REF_NAME}"
+            git push origin HEAD:gh-pages
+          fi
+
+  arch:
+    needs: release
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build Arch package
+        run: |
+          set -euo pipefail
+          docker run --rm \
+            -v "$PWD:/build" \
+            -w /build/packaging/arch \
+            archlinux:base-devel \
+            bash -euo pipefail -c '
+              pacman -Syu --noconfirm --needed git rust
+              useradd -m -u 1000 builder
+              chown -R builder:builder /build/packaging/arch
+              su -s /bin/bash builder \
+                -c "cd /build/packaging/arch && makepkg -f"
+            '
+
+      - name: Upload Arch package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ls -lh packaging/arch/*.pkg.tar.zst
+          gh release upload "$GITHUB_REF_NAME" \
+            packaging/arch/*.pkg.tar.zst --clobber

@@ -89,6 +89,39 @@ zapret2 installation in `/opt/zapret2` and the `zapret2` systemd service.
 Dependencies by distribution, step-by-step setup, updating and uninstalling are
 covered in the [installation guide](INSTALL.md).
 
+### Arch Linux (pacman)
+
+Build and install the local package with `PKGBUILD`:
+
+```bash
+git clone https://github.com/Kliar-creator/zapret2-tui.git
+cd zapret2-tui/packaging/arch
+makepkg -si
+```
+
+The package is named `zapret2-tui` (`sudo pacman -Rns zapret2-tui` to remove).
+The AUR submission files are in `packaging/arch`; once the package is published
+in the AUR, install it with `yay -S zapret2-tui`.
+
+### Debian / Ubuntu (APT repository)
+
+```bash
+sudo install -d /usr/share/keyrings
+curl -fsSL https://kliar-creator.github.io/zapret2-tui/key.gpg | sudo gpg --dearmor -o /usr/share/keyrings/zapret2-tui.gpg
+echo "deb [arch=amd64 signed-by=/usr/share/keyrings/zapret2-tui.gpg] https://kliar-creator.github.io/zapret2-tui stable main" | sudo tee /etc/apt/sources.list.d/zapret2-tui.list
+sudo apt update
+sudo apt install zapret2-tui
+```
+
+A standalone `.deb` is also attached to
+[GitHub Releases](https://github.com/Kliar-creator/zapret2-tui/releases):
+
+```bash
+sudo apt install ./zapret2-tui_0.1.0-1_amd64.deb
+```
+
+### From source
+
 ```bash
 git clone https://github.com/Kliar-creator/zapret2-tui.git
 cd zapret2-tui

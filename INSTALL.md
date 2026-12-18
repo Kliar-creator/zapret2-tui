@@ -67,9 +67,44 @@ rustc --version   # must be 1.75 or newer
 cargo --version
 ```
 
-## 2. Build and install zaprettui
+## 2. Install zaprettui
 
-### System-wide (recommended)
+### Arch Linux (pacman)
+
+```bash
+git clone https://github.com/Kliar-creator/zapret2-tui.git
+cd zapret2-tui/packaging/arch
+makepkg -si
+```
+
+The package is named `zapret2-tui`. To build without installing, run `makepkg`
+and then `sudo pacman -U zapret2-tui-0.1.0-1-x86_64.pkg.tar.zst`. After the AUR
+package is published it can be installed with `yay -S zapret2-tui`.
+
+### Debian / Ubuntu (APT repository)
+
+```bash
+sudo install -d /usr/share/keyrings
+curl -fsSL https://kliar-creator.github.io/zapret2-tui/key.gpg | sudo gpg --dearmor -o /usr/share/keyrings/zapret2-tui.gpg
+echo "deb [arch=amd64 signed-by=/usr/share/keyrings/zapret2-tui.gpg] https://kliar-creator.github.io/zapret2-tui stable main" | sudo tee /etc/apt/sources.list.d/zapret2-tui.list
+sudo apt update
+sudo apt install zapret2-tui
+```
+
+Or install a single `.deb` from
+[GitHub Releases](https://github.com/Kliar-creator/zapret2-tui/releases):
+
+```bash
+sudo apt install ./zapret2-tui_0.1.0-1_amd64.deb
+```
+
+To build the `.deb` yourself on Debian/Ubuntu:
+
+```bash
+./packaging/debian/build-deb.sh
+```
+
+### From source (system-wide, recommended)
 
 ```bash
 git clone https://github.com/Kliar-creator/zapret2-tui.git
@@ -88,7 +123,7 @@ Check the result:
 zaprettui --version
 ```
 
-### User-local without root
+### From source (user-local, without root)
 
 ```bash
 git clone https://github.com/Kliar-creator/zapret2-tui.git
@@ -104,7 +139,7 @@ binary by its full path because `sudo` normally resets `PATH`:
 sudo "$(command -v zaprettui)"
 ```
 
-## 3. Install zapret2
+## 4. Install zapret2
 
 If zapret2 is already installed in `/opt/zapret2`, skip to the next step.
 
@@ -138,7 +173,7 @@ systemctl is-active zapret2
 journalctl -u zapret2 -n 20 --no-pager
 ```
 
-## 4. First launch and strategy
+## 5. First launch and strategy
 
 Start the app with root privileges:
 

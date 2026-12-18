@@ -1,0 +1,19 @@
+pkgbase = zapret2-tui
+	pkgdesc = Terminal UI for managing zapret2 (nfqws2) DPI bypass on Linux
+	pkgver = 0.1.0
+	pkgrel = 1
+	url = https://github.com/Kliar-creator/zapret2-tui
+	arch = x86_64
+	license = MIT
+	makedepends = cargo
+	makedepends = git
+	depends = glibc
+	depends = gcc-libs
+	optdepends = zapret2: DPI bypass backend (nfqws2)
+	optdepends = curl: connectivity tests
+	optdepends = networkmanager: apply DNS from the TUI
+	optdepends = bind: nslookup/host for blockcheck2.sh
+	source = git+https://github.com/Kliar-creator/zapret2-tui.git#tag=v0.1.0
+	sha256sums = SKIP
+
+pkgname = zapret2-tui

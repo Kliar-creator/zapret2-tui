@@ -90,6 +90,39 @@
 Зависимости по дистрибутивам, пошаговая настройка, обновление и удаление описаны
 в [инструкции по установке](INSTALL.ru.md).
 
+### Arch Linux (pacman)
+
+Соберите и установите локальный пакет из `PKGBUILD`:
+
+```bash
+git clone https://github.com/Kliar-creator/zapret2-tui.git
+cd zapret2-tui/packaging/arch
+makepkg -si
+```
+
+Пакет называется `zapret2-tui` (удаление: `sudo pacman -Rns zapret2-tui`). Файлы
+для отправки в AUR находятся в `packaging/arch`; после публикации пакета в AUR
+его можно установить через `yay -S zapret2-tui`.
+
+### Debian / Ubuntu (APT-репозиторий)
+
+```bash
+sudo install -d /usr/share/keyrings
+curl -fsSL https://kliar-creator.github.io/zapret2-tui/key.gpg | sudo gpg --dearmor -o /usr/share/keyrings/zapret2-tui.gpg
+echo "deb [arch=amd64 signed-by=/usr/share/keyrings/zapret2-tui.gpg] https://kliar-creator.github.io/zapret2-tui stable main" | sudo tee /etc/apt/sources.list.d/zapret2-tui.list
+sudo apt update
+sudo apt install zapret2-tui
+```
+
+Отдельный `.deb` также прикреплён к
+[GitHub Releases](https://github.com/Kliar-creator/zapret2-tui/releases):
+
+```bash
+sudo apt install ./zapret2-tui_0.1.0-1_amd64.deb
+```
+
+### Из исходников
+
 ```bash
 git clone https://github.com/Kliar-creator/zapret2-tui.git
 cd zapret2-tui
