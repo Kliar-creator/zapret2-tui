@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>zapret2-tui APT repository</title></head>
+<body>
+<h1>zapret2-tui APT repository</h1>
+<p>Add the repository and install the package:</p>
+<pre>
+sudo install -d /usr/share/keyrings
+curl -fsSL https://kliar-creator.github.io/zapret2-tui/key.gpg | sudo gpg --dearmor -o /usr/share/keyrings/zapret2-tui.gpg
+echo "deb [signed-by=/usr/share/keyrings/zapret2-tui.gpg] https://kliar-creator.github.io/zapret2-tui stable main" | sudo tee /etc/apt/sources.list.d/zapret2-tui.list
+sudo apt update
+sudo apt install zapret2-tui
+</pre>
+<p>Project: <a href="https://github.com/Kliar-creator/zapret2-tui">https://github.com/Kliar-creator/zapret2-tui</a></p>
+</body>
+</html>
