@@ -50,8 +50,9 @@ Depends: libc6 (>= 2.34), libgcc-s1
 Recommends: curl, network-manager, dnsutils
 Homepage: https://github.com/Kliar-creator/zapret2-tui
 Description: Terminal UI for managing zapret2 (nfqws2) DPI bypass
- Terminal interface for the zapret2 systemd service: service control,
- DPI-bypass presets, hostlists, logs, connectivity tests and DNS settings.
+ Terminal interface for the zapret2 service (systemd, OpenRC or runit):
+ service control, DPI-bypass presets, hostlists, logs, connectivity tests
+ and DNS settings.
  Zapret2 itself is installed separately or from the TUI.
 EOF
 chmod 0644 "$STAGE/DEBIAN/control"

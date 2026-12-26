@@ -130,7 +130,7 @@ pub enum ActionKind {
 pub struct StatusAction {
     pub kind: ActionKind,
     pub label: String,
-    pub desc: &'static str,
+    pub desc: String,
 }
 
 #[derive(Clone)]
@@ -355,36 +355,38 @@ impl App {
     }
 
     pub fn status_actions(&self) -> Vec<StatusAction> {
+        let mgr = service::manager();
         let mut v = vec![
             StatusAction {
                 kind: ActionKind::Start,
                 label: tr("▶  Запустить сервис", "▶  Start service").into(),
-                desc: "systemctl start zapret2",
+                desc: mgr.command_hint("start"),
             },
             StatusAction {
                 kind: ActionKind::Stop,
                 label: tr("■  Остановить сервис", "■  Stop service").into(),
-                desc: "systemctl stop zapret2",
+                desc: mgr.command_hint("stop"),
             },
             StatusAction {
                 kind: ActionKind::Restart,
                 label: tr("⟳  Перезапустить", "⟳  Restart").into(),
-                desc: tr(
-                    "Применить конфиг: systemctl restart zapret2",
-                    "Apply config: systemctl restart zapret2",
+                desc: format!(
+                    "{}: {}",
+                    tr("Применить конфиг", "Apply config"),
+                    mgr.command_hint("restart")
                 ),
             },
             if self.service.enabled {
                 StatusAction {
                     kind: ActionKind::Disable,
                     label: tr("⏻  Выключить автозапуск", "⏻  Disable autostart").into(),
-                    desc: "systemctl disable zapret2",
+                    desc: mgr.command_hint("disable"),
                 }
             } else {
                 StatusAction {
                     kind: ActionKind::Enable,
                     label: tr("⏻  Включить автозапуск", "⏻  Enable autostart").into(),
-                    desc: "systemctl enable zapret2",
+                    desc: mgr.command_hint("enable"),
                 }
             },
         ];
@@ -405,7 +407,8 @@ impl App {
                     "git clone, сборка, install_easy.sh (нужен root)",
                     "git clone, build, install_easy.sh (root required)",
                 )
-            },
+            }
+            .to_string(),
         });
         v.push(StatusAction {
             kind: ActionKind::EditConfig,
@@ -413,7 +416,8 @@ impl App {
             desc: tr(
                 "Открыть config в $EDITOR (TUI приостановится)",
                 "Open config in $EDITOR (TUI will pause)",
-            ),
+            )
+            .to_string(),
         });
         v.push(StatusAction {
             kind: ActionKind::Blockcheck,
@@ -421,7 +425,8 @@ impl App {
             desc: tr(
                 "Интерактивный blockcheck2.sh в отдельном терминале",
                 "Interactive blockcheck2.sh in the terminal",
-            ),
+            )
+            .to_string(),
         });
         v
     }
@@ -468,7 +473,7 @@ impl App {
 
     pub fn fetch_logs(&mut self) {
         self.last_logs_at = Some(Instant::now());
-        match service::journal(500) {
+        match service::logs(500) {
             Ok(lines) => {
                 self.logs = lines;
                 self.log_error = None;

@@ -13,7 +13,8 @@
 
 Программа написана на Rust (ratatui + crossterm) и собирается в один бинарник.
 Она не реализует обход DPI сама — TUI управляет уже установленным zapret2
-в `/opt/zapret2` и systemd-сервисом `zapret2`.
+в `/opt/zapret2` и сервисом `zapret2` (systemd, OpenRC или runit —
+менеджер определяется автоматически).
 
 ```
 ┌ Состояние ─────────────────────────────────┐┌ Действия ─────────────────────┐
@@ -69,7 +70,9 @@
   а авто-созданные списки пополняются новыми доменами без потери ваших записей.
 
 ### Логи
-- `journalctl -u zapret2` с фильтрацией по уровням и режимом follow;
+- логи сервиса: `journalctl -u zapret2` (systemd), syslog (OpenRC) или
+  `/var/log/zapret2/current` (runit) — с фильтрацией по уровням и режимом
+  follow;
 - прокрутка и пауза.
 
 ### Тесты
@@ -85,14 +88,15 @@
 
 ## Требования
 
-- Linux с systemd;
+- Linux с systemd, OpenRC или runit (поддерживаются также Artix, Alpine, Void);
 - установленный [zapret2](https://github.com/bol-van/zapret2) в `/opt/zapret2`
   (или путь в `ZAPRET2_DIR`);
 - `nftables` или `iptables`, `ipset` и `libnetfilter_queue` для zapret2;
 - Rust 1.75+ и Cargo для сборки из исходников;
 - `curl` для вкладки «Тесты»;
 - NetworkManager (`nmcli`) для действия «Применить DNS»;
-- членство в группе `systemd-journal` (или root) для чтения логов без `sudo`;
+- для логов без `sudo`: группа `systemd-journal` на systemd либо доступ на
+  чтение `/var/log/messages` / `/var/log/zapret2/current` на OpenRC/runit;
 - root для управления сервисом, записи `config` и установки zapret2.
 
 ## Установка
@@ -135,7 +139,7 @@ sudo apt install zapret2-tui
 [GitHub Releases](https://github.com/Kliar-creator/zapret2-tui/releases):
 
 ```bash
-sudo apt install ./zapret2-tui_0.1.2-1_amd64.deb
+sudo apt install ./zapret2-tui_0.1.3-1_amd64.deb
 ```
 
 ### Из исходников
@@ -185,9 +189,9 @@ sudo ./target/release/zapret2-tui
 
 2. Если zapret2 ещё не установлен, откройте **Обзор → Установить zapret2**.
    TUI проверит `git`/`make`/`gcc`, при необходимости поставит
-   `libnetfilter_queue` на Arch, склонирует zapret2, соберёт его, включит
-   `NFQWS2_ENABLE=1` и `FWTYPE=nftables` (или `iptables`), выполнит
-   `install_easy.sh` и запустит сервис.
+   `libnetfilter_queue` (pacman/apk/xbps), склонирует zapret2, соберёт его под
+   вашу систему инициализации, включит `NFQWS2_ENABLE=1` и `FWTYPE=nftables`
+   (или `iptables`), выполнит `install_easy.sh` и включит/запустит сервис.
 
 3. Откройте **Стратегия**, выберите **YouTube + Discord** и нажмите `Enter`.
 
@@ -279,9 +283,15 @@ dns=system
 - Конфиг: `/opt/zapret2/config`. TUI меняет `NFQWS2_ENABLE`, `FWTYPE` и блок
   `NFQWS2_OPT`. Перед каждой записью создаётся
   `config.zapret2-tui.<timestamp>.bak`.
-- Сервис: `systemctl start|stop|restart|enable|disable zapret2`.
+- Сервис (определяется автоматически):
+  - systemd: `systemctl start|stop|restart|enable|disable zapret2`;
+  - OpenRC: `rc-service zapret2 start|stop|restart|status`,
+    `rc-update add|del zapret2`;
+  - runit: `sv up|down|restart <service-dir>`, ссылка в `/var/service` или
+    `/run/runit/service`.
 - Hostlist-ы: `/opt/zapret2/ipset/*.txt`.
-- Логи: `journalctl -u zapret2`.
+- Логи: `journalctl -u zapret2` (systemd), syslog (OpenRC) или
+  `/var/log/zapret2/current` (runit).
 - Проверки: `curl -sS -o /dev/null -w '%{http_code} %{time_total}' --max-time 9`.
 - `FWTYPE` и маркеры `<HOSTLIST>` обрабатываются init-скриптами zapret2;
   для `--dry-run` TUI добавляет `--lua-init=@…/lua/*.lua` и убирает маркеры.
@@ -309,12 +319,15 @@ dns=system
 сервис, если он был неактивен; иначе используйте **Обзор → Запустить сервис**.
 
 **Логи пустые без root.**
-Добавьте пользователя в группу `systemd-journal` и войдите заново либо
-запускайте TUI через `sudo`.
+На systemd добавьте пользователя в группу `systemd-journal` и войдите заново;
+на OpenRC/runit убедитесь, что у пользователя есть доступ на чтение
+`/var/log/messages` или `/var/log/zapret2/current`. Либо запускайте TUI через
+`sudo`.
 
 **`blockcheck2.sh` жалуется на отсутствие `nslookup`.**
-Установите `bind` (Arch), `dnsutils` (Debian/Ubuntu) или `bind-utils`
-(Fedora). На Arch TUI предложит установить `bind` автоматически.
+Установите `bind` (Arch), `dnsutils` (Debian/Ubuntu), `bind-utils`
+(Fedora/Void) или `bind-tools` (Alpine). На Arch TUI предложит установить
+`bind` автоматически.
 
 **Пресет не помогает.**
 Пресеты — это отправная точка, а не гарантия: поведение DPI зависит от

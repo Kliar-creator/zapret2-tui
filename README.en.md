@@ -12,7 +12,8 @@ logs and connectivity checks into one window.
 
 The app is written in Rust (ratatui + crossterm) and compiles to a single
 binary. It does not implement DPI bypass itself — it manages an existing
-zapret2 installation in `/opt/zapret2` and the `zapret2` systemd service.
+zapret2 installation in `/opt/zapret2` and the `zapret2` service (systemd,
+OpenRC or runit — detected automatically).
 
 ```
 ┌ Overview ──────────────────────────────────┐┌ Actions ──────────────────────┐
@@ -67,7 +68,8 @@ zapret2 installation in `/opt/zapret2` and the `zapret2` systemd service.
   with new domains without dropping your own entries.
 
 ### Logs
-- `journalctl -u zapret2` with level filtering and follow mode;
+- service logs: `journalctl -u zapret2` (systemd), syslog (OpenRC) or
+  `/var/log/zapret2/current` (runit) with level filtering and follow mode;
 - scrolling and pausing.
 
 ### Tests
@@ -84,14 +86,15 @@ zapret2 installation in `/opt/zapret2` and the `zapret2` systemd service.
 
 ## Requirements
 
-- Linux with systemd;
+- Linux with systemd, OpenRC or runit (including Artix, Alpine and Void);
 - [zapret2](https://github.com/bol-van/zapret2) installed in `/opt/zapret2`
   (or set `ZAPRET2_DIR`);
 - `nftables` or `iptables`, `ipset`, and `libnetfilter_queue` for zapret2;
 - Rust 1.75+ and Cargo to build from source;
 - `curl` for the Tests tab;
 - NetworkManager (`nmcli`) for the “Apply DNS” action;
-- membership in `systemd-journal` (or root) to read logs without `sudo`;
+- for logs without `sudo`: membership in `systemd-journal` on systemd or read
+  access to `/var/log/messages` / `/var/log/zapret2/current` on OpenRC/runit;
 - root to manage the service, write `config` and install zapret2.
 
 ## Installation
@@ -134,7 +137,7 @@ A standalone `.deb` is also attached to
 [GitHub Releases](https://github.com/Kliar-creator/zapret2-tui/releases):
 
 ```bash
-sudo apt install ./zapret2-tui_0.1.2-1_amd64.deb
+sudo apt install ./zapret2-tui_0.1.3-1_amd64.deb
 ```
 
 ### From source
@@ -273,9 +276,15 @@ up again; the **System** option restores DHCP/automatic DNS.
 - Config: `/opt/zapret2/config`. The TUI changes `NFQWS2_ENABLE`, `FWTYPE` and
   the `NFQWS2_OPT` block. Before each write it creates
   `config.zapret2-tui.<timestamp>.bak`.
-- Service: `systemctl start|stop|restart|enable|disable zapret2`.
+- Service (detected automatically):
+  - systemd: `systemctl start|stop|restart|enable|disable zapret2`;
+  - OpenRC: `rc-service zapret2 start|stop|restart|status`,
+    `rc-update add|del zapret2`;
+  - runit: `sv up|down|restart <service-dir>`, enabled via a symlink in
+    `/var/service` or `/run/runit/service`.
 - Hostlists: `/opt/zapret2/ipset/*.txt`.
-- Logs: `journalctl -u zapret2`.
+- Logs: `journalctl -u zapret2` (systemd), syslog (OpenRC) or
+  `/var/log/zapret2/current` (runit).
 - Tests: `curl -sS -o /dev/null -w '%{http_code} %{time_total}' --max-time 9`.
 - `FWTYPE` and `<HOSTLIST>` markers are processed by zapret2 init scripts; for
   `--dry-run` the TUI adds `--lua-init=@…/lua/*.lua` and removes the markers.
@@ -304,12 +313,14 @@ Enable **Settings → Restart after changes**. The app starts the service if it
 was inactive; otherwise use **Overview → Start service**.
 
 **Logs are empty without root.**
-Add your user to the `systemd-journal` group and log in again, or run the TUI
-with `sudo`.
+On systemd add your user to the `systemd-journal` group and log in again; on
+OpenRC/runit make sure the user can read `/var/log/messages` or
+`/var/log/zapret2/current`. Alternatively run the TUI with `sudo`.
 
 **`blockcheck2.sh` complains about missing `nslookup`.**
-Install `bind` (Arch), `dnsutils` (Debian/Ubuntu) or `bind-utils`
-(Fedora). On Arch the TUI offers to install `bind` automatically.
+Install `bind` (Arch), `dnsutils` (Debian/Ubuntu), `bind-utils`
+(Fedora/Void) or `bind-tools` (Alpine). On Arch the TUI offers to install
+`bind` automatically.
 
 **A preset does not help.**
 Presets are starting points, not guarantees: DPI behaviour depends on the ISP

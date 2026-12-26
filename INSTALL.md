@@ -3,13 +3,14 @@
 [English](INSTALL.md) | [Русский](INSTALL.ru.md)
 
 This guide walks through installing **zapret2-tui** and zapret2 on a Linux system
-with systemd. The short version is in the [README](README.en.md).
+with systemd, OpenRC or runit. The init system is detected automatically. The
+short version is in the [README](README.en.md).
 
 ## Requirements
 
 | Component | Why | Notes |
 |---|---|---|
-| Linux + systemd | service management | `systemctl` is used for the `zapret2` unit |
+| Linux + systemd, OpenRC or runit | service management | auto-detected: `systemctl`, `rc-service`/`rc-update` or `sv` |
 | Rust 1.75+ and Cargo | build `zapret2-tui` | easiest via [rustup](https://rustup.rs) |
 | `git`, `make`, `gcc` | install/build zapret2 | only if zapret2 is not installed yet |
 | `nftables` (or `iptables`) | firewall backend for zapret2 | `nftables` is preferred |
@@ -17,7 +18,7 @@ with systemd. The short version is in the [README](README.en.md).
 | `curl` | Tests tab, rustup | |
 | `nslookup` or `host` | `blockcheck2.sh` | package `bind` / `dnsutils` / `bind-utils` |
 | NetworkManager (`nmcli`) | "Apply DNS" action | optional, only for changing DNS from the TUI |
-| `systemd-journal` group or root | read logs without `sudo` | `sudo zapret2-tui` always works |
+| logs access | read logs without `sudo` | `systemd-journal` group on systemd; read access to `/var/log/messages` or `/var/log/zapret2/current` on OpenRC/runit; `sudo zapret2-tui` always works |
 
 Root privileges are required to control the service, write `/opt/zapret2/config`
 and install zapret2.
@@ -60,6 +61,25 @@ sudo dnf install -y git make gcc rust cargo nftables ipset \
     libnetfilter_queue-devel curl bind-utils NetworkManager
 ```
 
+### Alpine Linux (OpenRC)
+
+```bash
+sudo apk add git make gcc musl-dev linux-headers rust cargo nftables ipset \
+    libnetfilter_queue-dev libmnl-dev libnfnetlink-dev zlib-dev curl \
+    bind-tools networkmanager
+```
+
+### Void Linux (runit)
+
+```bash
+sudo xbps-install -Sy git make gcc rust cargo nftables ipset \
+    libnetfilter_queue-devel libmnl-devel libnfnetlink-devel zlib-devel \
+    curl bind-utils NetworkManager
+```
+
+Artix Linux with OpenRC or runit uses the Arch packages above (add your init
+system packages instead of systemd if they are not already installed).
+
 Check the toolchain:
 
 ```bash
@@ -91,7 +111,7 @@ makepkg -si
 ```
 
 To build without installing, run `makepkg` and then
-`sudo pacman -U zapret2-tui-0.1.2-1-x86_64.pkg.tar.zst`. Remove the package with
+`sudo pacman -U zapret2-tui-0.1.3-1-x86_64.pkg.tar.zst`. Remove the package with
 `sudo pacman -Rns zapret2-tui`.
 
 The same package is prepared for the AUR. AUR registration is temporarily
@@ -112,7 +132,7 @@ Or install a single `.deb` from
 [GitHub Releases](https://github.com/Kliar-creator/zapret2-tui/releases):
 
 ```bash
-sudo apt install ./zapret2-tui_0.1.2-1_amd64.deb
+sudo apt install ./zapret2-tui_0.1.3-1_amd64.deb
 ```
 
 To build the `.deb` yourself on Debian/Ubuntu:
@@ -172,10 +192,12 @@ sudo zapret2-tui
    - check that `git`, `make` and `gcc` are available;
    - install `libnetfilter_queue` with `pacman` on Arch if it is missing;
    - clone `https://github.com/bol-van/zapret2` into `/opt/zapret2`;
-   - build it with `make systemd`;
+   - build it with `make systemd` on systemd, or `make all` on OpenRC/runit
+     (so it does not link against `libsystemd`);
    - set `NFQWS2_ENABLE=1` and `FWTYPE=nftables` (or `iptables` when `nft` is
      not available);
-   - run `install_easy.sh`, enable the systemd unit and start the service.
+   - run `install_easy.sh`, enable autostart and start/restart the service with
+     the detected init system.
 
 On Debian/Ubuntu and Fedora install the dependencies from step 1 manually
 before starting the installation from the TUI.
@@ -186,9 +208,34 @@ stops and asks you to move or remove that directory first.
 To verify the service after installation:
 
 ```bash
+# systemd
 systemctl is-active zapret2
 journalctl -u zapret2 -n 20 --no-pager
+
+# OpenRC
+rc-service zapret2 status
+rc-update show default | grep zapret2
+
+# runit
+sv status /var/service/zapret2      # /run/runit/service/zapret2 on Artix
 ```
+
+### OpenRC and runit service details
+
+On OpenRC the upstream `install_easy.sh` installs `/etc/init.d/zapret2`
+(a symlink to `/opt/zapret2/init.d/openrc/zapret2`) and enables it with
+`rc-update add zapret2`. The TUI checks autostart via `/etc/runlevels` and reads
+logs from syslog (`/var/log/messages`, `/var/log/syslog`). On Alpine, install
+`openrc` and use `rc-service zapret2 start` if you manage it from a shell.
+
+On runit the TUI installs the service directory itself: `/etc/sv/zapret2` on
+Void or `/etc/runit/sv/zapret2` on Artix, with `run`/`finish` scripts pointing
+to `/opt/zapret2/init.d/sysv/zapret2`. It enables the service by linking it into
+the active runsvdir (`/var/service` on Void, `/run/runit/service` on Artix),
+and starts/restarts it with `sv`. If `svlogd` is available, a `log/run` service
+is added and logs are written to `/var/log/zapret2/current`. Because runit has
+no separate "start without enabling" mechanism, **Start service** ensures the
+service is linked into runsvdir.
 
 ## 5. First launch and strategy
 
@@ -240,6 +287,14 @@ zapret2 is removed with its own script:
 sudo /opt/zapret2/uninstall_easy.sh
 ```
 
+The upstream uninstaller knows about systemd and OpenRC, but not runit. On
+runit also remove the service directory and link manually if they remain:
+
+```bash
+sudo rm -f /var/service/zapret2 /etc/runit/runsvdir/default/zapret2
+sudo rm -rf /etc/sv/zapret2 /etc/runit/sv/zapret2
+```
+
 ## Troubleshooting installation
 
 | Problem | Solution |
@@ -247,8 +302,8 @@ sudo /opt/zapret2/uninstall_easy.sh
 | `cargo: command not found` | Install Rust with rustup and open a new shell or run `source "$HOME/.cargo/env"` |
 | Rust version is too old | `rustup update stable`; distro Rust packages are often older than 1.75 |
 | `sudo zapret2-tui: command not found` with a user-local install | Use `sudo "$(command -v zapret2-tui)"` or install system-wide with `./install.sh` |
-| Permission denied on service/config | Run the TUI through `sudo`; it needs root to write `config` and manage systemd |
+| Permission denied on service/config | Run the TUI through `sudo`; it needs root to write `config` and manage the service |
 | `libnetfilter_queue` missing | Install `libnetfilter_queue` (Arch), `libnetfilter-queue-dev` (Debian) or `libnetfilter_queue-devel` (Fedora) |
 | `/opt/zapret2 exists, but it is not a git repository` | Move or remove `/opt/zapret2` manually, then retry the install |
-| `blockcheck2.sh` cannot find `nslookup` | Install `bind` (Arch), `dnsutils` (Debian) or `bind-utils` (Fedora) |
-| Logs are empty without `sudo` | Add your user to `systemd-journal` and log in again |
+| `blockcheck2.sh` cannot find `nslookup` | Install `bind` (Arch), `dnsutils` (Debian), `bind-utils` (Fedora/Void) or `bind-tools` (Alpine) |
+| Logs are empty without `sudo` | On systemd add your user to `systemd-journal` and log in again; on OpenRC/runit allow reading `/var/log/messages` or `/var/log/zapret2/current` |

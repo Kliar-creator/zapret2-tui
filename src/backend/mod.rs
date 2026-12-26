@@ -100,6 +100,31 @@ impl Ctx {
         need_root: bool,
         log: &mut dyn FnMut(String),
     ) -> Result<(), String> {
+        self.stream_impl(program, args, cwd, need_root, None, log)
+    }
+
+    /// Like `stream`, but feeds `input` to the command's stdin first.
+    pub fn stream_with_input(
+        &self,
+        program: &str,
+        args: &[&str],
+        input: &str,
+        cwd: Option<&Path>,
+        need_root: bool,
+        log: &mut dyn FnMut(String),
+    ) -> Result<(), String> {
+        self.stream_impl(program, args, cwd, need_root, Some(input), log)
+    }
+
+    fn stream_impl(
+        &self,
+        program: &str,
+        args: &[&str],
+        cwd: Option<&Path>,
+        need_root: bool,
+        input: Option<&str>,
+        log: &mut dyn FnMut(String),
+    ) -> Result<(), String> {
         let mut cmd = if need_root && !self.is_root {
             let mut c = Command::new("sudo");
             c.arg("-n").arg(program).args(args);
@@ -112,12 +137,24 @@ impl Ctx {
         if let Some(dir) = cwd {
             cmd.current_dir(dir);
         }
-        cmd.stdin(Stdio::null())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::piped());
+        cmd.stdin(if input.is_some() {
+            Stdio::piped()
+        } else {
+            Stdio::null()
+        })
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
         let mut child = cmd
             .spawn()
             .map_err(|e| format!("не удалось запустить {program}: {e}"))?;
+
+        if let Some(data) = input {
+            if let Some(mut stdin) = child.stdin.take() {
+                stdin
+                    .write_all(data.as_bytes())
+                    .map_err(|e| format!("не удалось передать данные в {program}: {e}"))?;
+            }
+        }
 
         let (tx, rx) = mpsc::channel::<String>();
         if let Some(out) = child.stdout.take() {
@@ -384,6 +421,12 @@ pub fn install_or_update(
             "установка и обновление требуют root. Запустите TUI через: sudo zapret2-tui".into(),
         );
     }
+    if service::manager() == service::InitSystem::Unknown {
+        return Err(
+            "не удалось определить систему инициализации (systemd/OpenRC/runit). Установите zapret2 вручную."
+                .into(),
+        );
+    }
     if ctx.root.join(".git").is_dir() {
         log(format!("== обновление {} ==", ctx.root.display()));
         ctx.stream(
@@ -435,13 +478,19 @@ pub fn install_or_update(
 
     log("== проверка зависимостей ==".into());
     ensure_deps(ctx, log);
+    let manager = service::manager();
     log(if update_only {
-        "== пересборка ==".to_string()
+        format!("== пересборка (init: {}) ==", manager.name())
     } else {
-        "== сборка ==".to_string()
+        format!("== сборка (init: {}) ==", manager.name())
     });
     let root = ctx.root.to_str().unwrap_or(DEFAULT_ROOT);
-    ctx.stream("make", &["-C", root, "systemd"], None, false, log)?;
+    let make_target = if manager == service::InitSystem::Systemd {
+        "systemd"
+    } else {
+        "all"
+    };
+    ctx.stream("make", &["-C", root, make_target], None, false, log)?;
 
     // Make sure the config exists and is enabled before install_easy.sh reads it.
     let cfg = ctx.config_path();
@@ -459,12 +508,27 @@ pub fn install_or_update(
     };
     fs::write(&cfg, raw).map_err(|e| format!("не удалось записать config: {e}"))?;
 
+    if manager == service::InitSystem::Runit && service::status().active {
+        log("== остановка текущего runit-сервиса ==".into());
+        let _ = service::stop(ctx);
+    }
+
     if !update_only {
         log("== install_easy.sh (неинтерактивно, значения из config) ==".into());
-        ctx.stream("./install_easy.sh", &[], Some(&ctx.root), true, log)?;
+        if manager == service::InitSystem::Runit {
+            // Upstream's installer treats runit as an unknown init system and
+            // asks whether to continue with a "linux" install. Answer yes once;
+            // the runit service itself is installed below.
+            ctx.stream_with_input("./install_easy.sh", &[], "y\n", Some(&ctx.root), true, log)?;
+        } else {
+            ctx.stream("./install_easy.sh", &[], Some(&ctx.root), true, log)?;
+        }
     }
-    ctx.stream("systemctl", &["enable", SERVICE], None, true, log)?;
-    ctx.stream("systemctl", &["restart", SERVICE], None, true, log)?;
+    log(format!(
+        "== включение и запуск сервиса zapret2 ({}) ==",
+        manager.name()
+    ));
+    service::enable_and_restart(ctx, log)?;
     Ok("zapret2 установлен и сервис запущен".into())
 }
 
@@ -489,21 +553,57 @@ fn ensure_deps(ctx: &Ctx, log: &mut dyn FnMut(String)) {
         }
     }
     if lookup_tool().is_none() {
-        log("ВНИМАНИЕ: для blockcheck2.sh нужен nslookup или host (Arch: pacman -S bind).".into());
+        log(
+            "ВНИМАНИЕ: для blockcheck2.sh нужен nslookup или host (bind / dnsutils / bind-utils / bind-tools)."
+                .into(),
+        );
     }
-    if has_command("pacman") && !has_lib("libnetfilter_queue") {
-        log("== pacman: libnetfilter_queue ==".into());
-        if ctx
-            .stream(
-                "pacman",
-                &["-S", "--needed", "--noconfirm", "libnetfilter_queue"],
-                None,
-                true,
-                log,
-            )
-            .is_err()
-        {
-            log("ВНИМАНИЕ: не удалось установить libnetfilter_queue автоматически.".into());
+    if !has_lib("libnetfilter_queue") {
+        if has_command("pacman") {
+            log("== pacman: libnetfilter_queue ==".into());
+            if ctx
+                .stream(
+                    "pacman",
+                    &["-S", "--needed", "--noconfirm", "libnetfilter_queue"],
+                    None,
+                    true,
+                    log,
+                )
+                .is_err()
+            {
+                log("ВНИМАНИЕ: не удалось установить libnetfilter_queue автоматически.".into());
+            }
+        } else if has_command("apk") {
+            log("== apk: libnetfilter_queue-dev ==".into());
+            if ctx
+                .stream(
+                    "apk",
+                    &["add", "--no-cache", "libnetfilter_queue-dev"],
+                    None,
+                    true,
+                    log,
+                )
+                .is_err()
+            {
+                log("ВНИМАНИЕ: не удалось установить libnetfilter_queue-dev автоматически.".into());
+            }
+        } else if has_command("xbps-install") {
+            log("== xbps: libnetfilter_queue-devel ==".into());
+            if ctx
+                .stream(
+                    "xbps-install",
+                    &["-Sy", "libnetfilter_queue-devel"],
+                    None,
+                    true,
+                    log,
+                )
+                .is_err()
+            {
+                log(
+                    "ВНИМАНИЕ: не удалось установить libnetfilter_queue-devel автоматически."
+                        .into(),
+                );
+            }
         }
     }
 }
@@ -536,6 +636,10 @@ pub fn lookup_install_command() -> Option<&'static str> {
         Some("yum install -y bind-utils")
     } else if has_command("zypper") {
         Some("zypper --non-interactive install bind-utils")
+    } else if has_command("apk") {
+        Some("apk add --no-cache bind-tools")
+    } else if has_command("xbps-install") {
+        Some("xbps-install -Sy bind-utils")
     } else {
         None
     }
@@ -544,7 +648,9 @@ pub fn lookup_install_command() -> Option<&'static str> {
 fn has_lib(name: &str) -> bool {
     Command::new("sh")
         .arg("-c")
-        .arg(format!("ldconfig -p 2>/dev/null | grep -q {name}"))
+        .arg(format!(
+            "ldconfig -p 2>/dev/null | grep -q {name} || ls /usr/lib/{name}* /lib/{name}* /usr/lib/*-linux-gnu/{name}* >/dev/null 2>&1"
+        ))
         .status()
         .map(|s| s.success())
         .unwrap_or(false)

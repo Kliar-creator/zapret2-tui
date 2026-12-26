@@ -10,6 +10,7 @@ use ratatui::widgets::{
 use ratatui::Frame;
 
 use crate::app::{App, Level, Mode, Tab};
+use crate::backend::service;
 use crate::i18n::tr;
 use crate::settings;
 
@@ -101,7 +102,7 @@ fn draw_header(frame: &mut Frame, area: Rect, app: &App) {
 
     let (state_text, state_color) = if app.service.active {
         ("RUNNING", GOOD)
-    } else if app.service.state == "failed" {
+    } else if matches!(app.service.state.as_str(), "failed" | "crashed") {
         ("FAILED", BAD)
     } else if app.service.state == "unknown" {
         ("UNKNOWN", DIM)
@@ -288,7 +289,7 @@ fn draw_info(frame: &mut Frame, area: Rect, app: &App) {
 
     let (dot, color) = if app.service.active {
         ("●", GOOD)
-    } else if app.service.state == "failed" {
+    } else if matches!(app.service.state.as_str(), "failed" | "crashed") {
         ("●", BAD)
     } else {
         ("○", DIM)
@@ -316,6 +317,8 @@ fn draw_info(frame: &mut Frame, area: Rect, app: &App) {
         } else {
             Span::styled(tr("✖ выключен", "✖ disabled"), Style::new().fg(WARN))
         },
+        Span::styled(tr("   init: ", "   init: "), dim()),
+        Span::styled(service::manager().name(), Style::new().fg(TEXT)),
     ]));
 
     let pids = if app.service.pids.is_empty() {
@@ -697,31 +700,40 @@ fn draw_hostlists(frame: &mut Frame, area: Rect, app: &App) {
 
 fn draw_logs(frame: &mut Frame, area: Rect, app: &App) {
     let visible = area.height.saturating_sub(2) as usize;
+    let mgr = service::manager();
     let body: Text = if let Some(err) = &app.log_error {
         Text::from(vec![
             Line::from(Span::styled(
-                tr("Не удалось прочитать журнал:", "Could not read the journal:"),
+                tr("Не удалось прочитать журнал:", "Could not read the logs:"),
                 Style::new().fg(BAD),
             )),
             Line::from(Span::styled(err.clone(), Style::new().fg(BAD))),
             Line::from(Span::styled(
-                tr(
-                    "Подсказка: journalctl -u zapret2 должен быть доступен (группа systemd-journal или root).",
-                    "Hint: journalctl -u zapret2 must be accessible (systemd-journal group or root).",
+                format!(
+                    "{} {} ({}, {})",
+                    tr("Подсказка:", "Hint:"),
+                    mgr.logs_hint(),
+                    tr("нужен доступ на чтение", "read access required"),
+                    tr("запустите через sudo", "run via sudo"),
                 ),
                 dim(),
             )),
         ])
     } else if app.logs.is_empty() {
         Text::from(vec![
-            Line::from(Span::styled(
-                tr("Журнал пуст.", "The journal is empty."),
-                dim(),
-            )),
+            Line::from(Span::styled(tr("Журнал пуст.", "The log is empty."), dim())),
             Line::from(Span::styled(
                 tr(
                     "Если сервис не запущен, запустите его на вкладке «Обзор».",
                     "If the service is not running, start it on the Overview tab.",
+                ),
+                dim(),
+            )),
+            Line::from(Span::styled(
+                format!(
+                    "{}: {}",
+                    tr("Источник логов", "Log source"),
+                    mgr.logs_hint()
                 ),
                 dim(),
             )),
@@ -753,17 +765,11 @@ fn draw_logs(frame: &mut Frame, area: Rect, app: &App) {
     };
 
     let title = if app.follow {
-        tr(
-            " journalctl -u zapret2 · follow ",
-            " journalctl -u zapret2 · follow ",
-        )
+        format!(" {} · follow ", mgr.logs_hint())
     } else {
-        tr(
-            " journalctl -u zapret2 · прокрутка ",
-            " journalctl -u zapret2 · paused ",
-        )
+        format!(" {} · {} ", mgr.logs_hint(), tr("прокрутка", "paused"))
     };
-    let mut block = panel(title);
+    let mut block = panel(&title);
     block = block.title_bottom(
         Line::from(Span::styled(
             format!(
@@ -974,8 +980,8 @@ fn draw_settings(frame: &mut Frame, area: Rect, app: &App) {
             tr("Обновление логов", "Log refresh"),
             app.settings.log_interval_label(),
             tr(
-                "Как часто перечитывать journalctl (0 — только вручную)",
-                "How often to re-read journalctl (0 — manual only)",
+                "Как часто перечитывать логи (0 — только вручную)",
+                "How often to re-read logs (0 — manual only)",
             ),
         ),
         (
@@ -1260,6 +1266,10 @@ fn draw_help(frame: &mut Frame, area: Rect, app: &App) {
         Line::from(tr(
             "  • Если видео/сайты не открываются, проверьте DNS на вкладке «Настройки».",
             "  • If videos/sites fail, check DNS on the Settings tab.",
+        )),
+        Line::from(tr(
+            "  • Поддерживаются systemd, OpenRC и runit; менеджер определяется автоматически.",
+            "  • systemd, OpenRC and runit are supported; the manager is detected automatically.",
         )),
         Line::from(""),
         Line::from(vec![
