@@ -58,3 +58,24 @@ Description: Terminal UI for managing zapret2 (nfqws2) DPI bypass
  DPI-bypass presets, hostlists, logs, connectivity tests and DNS settings.
  Zapret2 itself is installed separately or from the TUI.
 
+Package: zapret2-tui
+Version: 0.1.3-1
+Architecture: amd64
+Maintainer: Kliar-creator <Kliar-creator@users.noreply.github.com>
+Installed-Size: 1160
+Depends: libc6 (>= 2.34), libgcc-s1
+Recommends: curl, network-manager, dnsutils
+Filename: pool/main/z/zapret2-tui/zapret2-tui_0.1.3-1_amd64.deb
+Size: 486104
+MD5sum: 42abcb07770ad8aff64505b11239094b
+SHA1: f9820efc4946d199523810e6a492c4a69ffec0cb
+SHA256: b2fb98e53aadd7ca2bccf6a450b1a0b3be7897bf399286f1751253285b20e57f
+Section: net
+Priority: optional
+Homepage: https://github.com/Kliar-creator/zapret2-tui
+Description: Terminal UI for managing zapret2 (nfqws2) DPI bypass
+ Terminal interface for the zapret2 service (systemd, OpenRC or runit):
+ service control, DPI-bypass presets, hostlists, logs, connectivity tests
+ and DNS settings.
+ Zapret2 itself is installed separately or from the TUI.
+
