@@ -16,7 +16,7 @@ short version is in the [README](README.en.md).
 | `nftables` (or `iptables`) | firewall backend for zapret2 | `nftables` is preferred |
 | `ipset`, `libnetfilter_queue` | zapret2 dependencies | headers are needed to build zapret2 |
 | `curl` | Tests tab, rustup | |
-| `nslookup` or `host` | `blockcheck2.sh` | package `bind` / `dnsutils` / `bind-utils` |
+| `nslookup` or `host` | `blockcheck2.sh` | package `bind` / `dnsutils` / `bind-utils` / `net-dns/bind` |
 | NetworkManager (`nmcli`) | "Apply DNS" action | optional, only for changing DNS from the TUI |
 | logs access | read logs without `sudo` | `systemd-journal` group on systemd; read access to `/var/log/messages` or `/var/log/zapret2/current` on OpenRC/runit; `sudo zapret2-tui` always works |
 
@@ -77,6 +77,22 @@ sudo xbps-install -Sy git make gcc rust cargo nftables ipset \
     curl bind-utils NetworkManager
 ```
 
+### Gentoo Linux (OpenRC by default)
+
+```bash
+sudo emerge --ask dev-vcs/git dev-build/make sys-devel/gcc dev-lang/rust \
+    net-firewall/nftables net-firewall/ipset net-libs/libnetfilter_queue \
+    net-misc/curl net-dns/bind net-misc/networkmanager
+```
+
+`dev-lang/rust-bin` can be used instead of `dev-lang/rust` to avoid compiling
+the Rust toolchain. Gentoo uses OpenRC by default; systemd and runit profiles
+are also detected automatically. `net-dns/bind` provides `nslookup` and `host`;
+`net-misc/networkmanager` is optional (for the “Apply DNS” action). If you use
+`iptables` instead of `nftables`, install `net-firewall/iptables` and
+`net-firewall/ipset` as well. Portage is not automated by the TUI, so install
+these packages before using **Install zapret2**.
+
 Artix Linux with OpenRC or runit uses the Arch packages above (add your init
 system packages instead of systemd if they are not already installed).
 
@@ -114,9 +130,8 @@ To build without installing, run `makepkg` and then
 `sudo pacman -U zapret2-tui-0.1.3-1-x86_64.pkg.tar.zst`. Remove the package with
 `sudo pacman -Rns zapret2-tui`.
 
-The same package is prepared for the AUR. AUR registration is temporarily
-closed; once the AUR package is published, install it with
-`yay -S zapret2-tui`.
+The same package is prepared for the AUR; once the AUR package is published,
+install it with `yay -S zapret2-tui`.
 
 ### Debian / Ubuntu (APT repository)
 
@@ -148,6 +163,8 @@ git clone https://github.com/Kliar-creator/zapret2-tui.git
 cd zapret2-tui
 ./install.sh
 ```
+
+On Gentoo this is the same command after emerging the packages from step 1.
 
 `install.sh` builds the release binary with `--locked` and installs it to
 `/usr/local/bin/zapret2-tui`. It uses `sudo` for the copy when it is not run as
@@ -190,7 +207,8 @@ sudo zapret2-tui
 2. Select **Install zapret2** and press `Enter`, then confirm.
 3. The TUI will:
    - check that `git`, `make` and `gcc` are available;
-   - install `libnetfilter_queue` with `pacman` on Arch if it is missing;
+   - install `libnetfilter_queue` with `pacman`/`apk`/`xbps` if it is missing
+     (on Gentoo emerge `net-libs/libnetfilter_queue` manually);
    - clone `https://github.com/bol-van/zapret2` into `/opt/zapret2`;
    - build it with `make systemd` on systemd, or `make all` on OpenRC/runit
      (so it does not link against `libsystemd`);
@@ -199,8 +217,8 @@ sudo zapret2-tui
    - run `install_easy.sh`, enable autostart and start/restart the service with
      the detected init system.
 
-On Debian/Ubuntu and Fedora install the dependencies from step 1 manually
-before starting the installation from the TUI.
+On Debian/Ubuntu, Fedora and Gentoo install the dependencies from step 1
+manually before starting the installation from the TUI.
 
 If `/opt/zapret2` already exists but is not a Git repository, the installer
 stops and asks you to move or remove that directory first.
@@ -226,7 +244,10 @@ On OpenRC the upstream `install_easy.sh` installs `/etc/init.d/zapret2`
 (a symlink to `/opt/zapret2/init.d/openrc/zapret2`) and enables it with
 `rc-update add zapret2`. The TUI checks autostart via `/etc/runlevels` and reads
 logs from syslog (`/var/log/messages`, `/var/log/syslog`). On Alpine, install
-`openrc` and use `rc-service zapret2 start` if you manage it from a shell.
+`openrc` and use `rc-service zapret2 start` if you manage it from a shell. On
+Gentoo (OpenRC), make sure a syslog daemon such as `app-admin/sysklogd` is
+running if the Logs tab stays empty; the service commands are the same
+`rc-service` / `rc-update` commands shown above.
 
 On runit the TUI installs the service directory itself: `/etc/sv/zapret2` on
 Void or `/etc/runit/sv/zapret2` on Artix, with `run`/`finish` scripts pointing
@@ -303,7 +324,7 @@ sudo rm -rf /etc/sv/zapret2 /etc/runit/sv/zapret2
 | Rust version is too old | `rustup update stable`; distro Rust packages are often older than 1.75 |
 | `sudo zapret2-tui: command not found` with a user-local install | Use `sudo "$(command -v zapret2-tui)"` or install system-wide with `./install.sh` |
 | Permission denied on service/config | Run the TUI through `sudo`; it needs root to write `config` and manage the service |
-| `libnetfilter_queue` missing | Install `libnetfilter_queue` (Arch), `libnetfilter-queue-dev` (Debian) or `libnetfilter_queue-devel` (Fedora) |
+| `libnetfilter_queue` missing | Install `libnetfilter_queue` (Arch), `libnetfilter-queue-dev` (Debian), `libnetfilter_queue-devel` (Fedora/Void/Artix) or `net-libs/libnetfilter_queue` (Gentoo) |
 | `/opt/zapret2 exists, but it is not a git repository` | Move or remove `/opt/zapret2` manually, then retry the install |
-| `blockcheck2.sh` cannot find `nslookup` | Install `bind` (Arch), `dnsutils` (Debian), `bind-utils` (Fedora/Void) or `bind-tools` (Alpine) |
+| `blockcheck2.sh` cannot find `nslookup` | Install `bind` (Arch), `dnsutils` (Debian), `bind-utils` (Fedora/Void), `bind-tools` (Alpine) or `net-dns/bind` (Gentoo) |
 | Logs are empty without `sudo` | On systemd add your user to `systemd-journal` and log in again; on OpenRC/runit allow reading `/var/log/messages` or `/var/log/zapret2/current` |

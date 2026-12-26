@@ -88,7 +88,7 @@
 
 ## Требования
 
-- Linux с systemd, OpenRC или runit (поддерживаются также Artix, Alpine, Void);
+- Linux с systemd, OpenRC или runit (поддерживаются также Artix, Alpine, Void и Gentoo);
 - установленный [zapret2](https://github.com/bol-van/zapret2) в `/opt/zapret2`
   (или путь в `ZAPRET2_DIR`);
 - `nftables` или `iptables`, `ipset` и `libnetfilter_queue` для zapret2;
@@ -142,6 +142,21 @@ sudo apt install zapret2-tui
 sudo apt install ./zapret2-tui_0.1.3-1_amd64.deb
 ```
 
+### Gentoo Linux (OpenRC)
+
+```bash
+sudo emerge --ask dev-vcs/git dev-build/make sys-devel/gcc dev-lang/rust \
+    net-firewall/nftables net-firewall/ipset net-libs/libnetfilter_queue \
+    net-misc/curl net-dns/bind net-misc/networkmanager
+git clone https://github.com/Kliar-creator/zapret2-tui.git
+cd zapret2-tui
+./install.sh
+```
+
+В Gentoo по умолчанию используется OpenRC; systemd и runit также определяются
+автоматически. Пакеты Portage нужно установить вручную до **Установить zapret2**
+в TUI. Подробнее — в [инструкции по установке](INSTALL.ru.md).
+
 ### Из исходников
 
 ```bash
@@ -189,7 +204,8 @@ sudo ./target/release/zapret2-tui
 
 2. Если zapret2 ещё не установлен, откройте **Обзор → Установить zapret2**.
    TUI проверит `git`/`make`/`gcc`, при необходимости поставит
-   `libnetfilter_queue` (pacman/apk/xbps), склонирует zapret2, соберёт его под
+   `libnetfilter_queue` (pacman/apk/xbps; в Gentoo установите пакеты заранее),
+   склонирует zapret2, соберёт его под
    вашу систему инициализации, включит `NFQWS2_ENABLE=1` и `FWTYPE=nftables`
    (или `iptables`), выполнит `install_easy.sh` и включит/запустит сервис.
 

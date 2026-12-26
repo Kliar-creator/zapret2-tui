@@ -53,9 +53,8 @@ KEY_FILE=/path/to/gh-pages/arch/key.gpg \
 
 ### Publishing to the AUR
 
-AUR registration is currently closed by the AUR maintainers. Once it reopens,
-the submission files are ready. The AUR accepts pushes over SSH; you need an AUR
-account with the SSH public key added in **My Account**, then:
+The submission files are ready. The AUR accepts pushes over SSH; you need an
+AUR account with the SSH public key added in **My Account**, then:
 
 ```bash
 git clone ssh://aur@aur.archlinux.org/zapret2-tui.git

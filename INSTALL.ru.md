@@ -16,7 +16,7 @@ runit. Система инициализации определяется авт
 | `nftables` (или `iptables`) | firewall-бэкенд zapret2 | предпочтителен `nftables` |
 | `ipset`, `libnetfilter_queue` | зависимости zapret2 | для сборки нужны заголовки |
 | `curl` | вкладка «Тесты», rustup | |
-| `nslookup` или `host` | `blockcheck2.sh` | пакеты `bind` / `dnsutils` / `bind-utils` |
+| `nslookup` или `host` | `blockcheck2.sh` | пакеты `bind` / `dnsutils` / `bind-utils` / `net-dns/bind` |
 | NetworkManager (`nmcli`) | действие «Применить DNS» | необязательно, только для смены DNS из TUI |
 | доступ к логам | чтение логов без `sudo` | группа `systemd-journal` на systemd; чтение `/var/log/messages` или `/var/log/zapret2/current` на OpenRC/runit; с `sudo zapret2-tui` работает всегда |
 
@@ -77,6 +77,22 @@ sudo xbps-install -Sy git make gcc rust cargo nftables ipset \
     curl bind-utils NetworkManager
 ```
 
+### Gentoo Linux (по умолчанию OpenRC)
+
+```bash
+sudo emerge --ask dev-vcs/git dev-build/make sys-devel/gcc dev-lang/rust \
+    net-firewall/nftables net-firewall/ipset net-libs/libnetfilter_queue \
+    net-misc/curl net-dns/bind net-misc/networkmanager
+```
+
+Вместо `dev-lang/rust` можно установить `dev-lang/rust-bin`, чтобы не собирать
+Rust с нуля. В Gentoo по умолчанию используется OpenRC; профили с systemd и
+runit также поддерживаются и определяются автоматически. `net-dns/bind` даёт
+`nslookup` и `host`; `net-misc/networkmanager` необязателен (для действия
+«Применить DNS»). Если вы используете `iptables` вместо `nftables`, установите
+также `net-firewall/iptables` и `net-firewall/ipset`. Portage не автоматизирован
+TUI, поэтому установите пакеты до нажатия **Установить zapret2**.
+
 Artix Linux с OpenRC или runit использует пакеты Arch (установите пакеты своей
 системы инициализации вместо systemd, если их ещё нет).
 
@@ -114,8 +130,8 @@ makepkg -si
 `sudo pacman -U zapret2-tui-0.1.3-1-x86_64.pkg.tar.zst`. Удаление:
 `sudo pacman -Rns zapret2-tui`.
 
-Пакет также подготовлен для AUR. Регистрация в AUR временно закрыта; после
-публикации пакета в AUR его можно установить через `yay -S zapret2-tui`.
+Пакет также подготовлен для AUR; после публикации его можно установить через
+`yay -S zapret2-tui`.
 
 ### Debian / Ubuntu (APT-репозиторий)
 
@@ -147,6 +163,8 @@ git clone https://github.com/Kliar-creator/zapret2-tui.git
 cd zapret2-tui
 ./install.sh
 ```
+
+В Gentoo это та же команда после установки пакетов из шага 1.
 
 `install.sh` собирает release-бинарник с `--locked` и устанавливает его в
 `/usr/local/bin/zapret2-tui`. Если скрипт запущен не от root, для копирования
@@ -226,7 +244,9 @@ sv status /var/service/zapret2      # на Artix: /run/runit/service/zapret2
 `rc-update add zapret2`. TUI проверяет автозапуск по `/etc/runlevels`, а логи
 читает из syslog (`/var/log/messages`, `/var/log/syslog`). На Alpine при
 необходимости установите `openrc` и управляйте сервисом из консоли через
-`rc-service zapret2 start`.
+`rc-service zapret2 start`. В Gentoo (OpenRC) убедитесь, что запущен syslog-демон
+(например, `app-admin/sysklogd`), если вкладка «Логи» пуста; команды управления
+сервисом — те же `rc-service` / `rc-update`, что указаны выше.
 
 На runit TUI сам устанавливает сервисный каталог: `/etc/sv/zapret2` на Void
 или `/etc/runit/sv/zapret2` на Artix, со скриптами `run`/`finish`, вызывающими
@@ -304,7 +324,7 @@ sudo rm -rf /etc/sv/zapret2 /etc/runit/sv/zapret2
 | Версия Rust слишком старая | `rustup update stable`; пакеты `rustc` в дистрибутивах часто старше 1.75 |
 | `sudo zapret2-tui: command not found` при установке для пользователя | Используйте `sudo "$(command -v zapret2-tui)"` или установите системно через `./install.sh` |
 | Permission denied при записи config/управлении сервисом | Запускайте TUI через `sudo`: для записи `config` и управления сервисом нужны права root |
-| Не найден `libnetfilter_queue` | Установите `libnetfilter_queue` (Arch), `libnetfilter-queue-dev` (Debian) или `libnetfilter_queue-devel` (Fedora) |
+| Не найден `libnetfilter_queue` | Установите `libnetfilter_queue` (Arch), `libnetfilter-queue-dev` (Debian), `libnetfilter_queue-devel` (Fedora/Void/Artix) или `net-libs/libnetfilter_queue` (Gentoo) |
 | `/opt/zapret2 exists, but it is not a git repository` | Переместите или удалите `/opt/zapret2` вручную и повторите установку |
-| `blockcheck2.sh` не находит `nslookup` | Установите `bind` (Arch), `dnsutils` (Debian), `bind-utils` (Fedora/Void) или `bind-tools` (Alpine) |
+| `blockcheck2.sh` не находит `nslookup` | Установите `bind` (Arch), `dnsutils` (Debian), `bind-utils` (Fedora/Void), `bind-tools` (Alpine) или `net-dns/bind` (Gentoo) |
 | Логи пустые без `sudo` | На systemd добавьте пользователя в группу `systemd-journal` и войдите заново; на OpenRC/runit разрешите чтение `/var/log/messages` или `/var/log/zapret2/current` |

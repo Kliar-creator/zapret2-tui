@@ -86,7 +86,7 @@ OpenRC or runit — detected automatically).
 
 ## Requirements
 
-- Linux with systemd, OpenRC or runit (including Artix, Alpine and Void);
+- Linux with systemd, OpenRC or runit (including Artix, Alpine, Void and Gentoo);
 - [zapret2](https://github.com/bol-van/zapret2) installed in `/opt/zapret2`
   (or set `ZAPRET2_DIR`);
 - `nftables` or `iptables`, `ipset`, and `libnetfilter_queue` for zapret2;
@@ -140,6 +140,22 @@ A standalone `.deb` is also attached to
 sudo apt install ./zapret2-tui_0.1.3-1_amd64.deb
 ```
 
+### Gentoo Linux (OpenRC)
+
+```bash
+sudo emerge --ask dev-vcs/git dev-build/make sys-devel/gcc dev-lang/rust \
+    net-firewall/nftables net-firewall/ipset net-libs/libnetfilter_queue \
+    net-misc/curl net-dns/bind net-misc/networkmanager
+git clone https://github.com/Kliar-creator/zapret2-tui.git
+cd zapret2-tui
+./install.sh
+```
+
+Gentoo uses OpenRC by default; systemd and runit are also detected
+automatically. Portage packages must be installed manually before using
+**Install zapret2** in the TUI. See the [installation guide](INSTALL.md) for
+details.
+
 ### From source
 
 ```bash
@@ -186,9 +202,11 @@ sudo ./target/release/zapret2-tui
    ```
 
 2. If zapret2 is not installed yet, open **Overview → Install zapret2**. The app
-   checks `git`/`make`/`gcc`, installs `libnetfilter_queue` on Arch when needed,
-   clones zapret2, builds it, enables `NFQWS2_ENABLE=1` and `FWTYPE=nftables`
-   (or `iptables`), runs `install_easy.sh` and starts the service.
+   checks `git`/`make`/`gcc`, installs `libnetfilter_queue` via
+   `pacman`/`apk`/`xbps` when needed (on Gentoo install the packages from the
+   guide first), clones zapret2, builds it, enables `NFQWS2_ENABLE=1` and
+   `FWTYPE=nftables` (or `iptables`), runs `install_easy.sh` and starts the
+   service.
 
 3. Open **Strategy**, select **YouTube + Discord** and press `Enter`.
 
