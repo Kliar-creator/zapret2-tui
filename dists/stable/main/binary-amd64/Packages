@@ -108,10 +108,10 @@ Installed-Size: 1176
 Depends: libc6 (>= 2.34), libgcc-s1
 Recommends: curl, network-manager, dnsutils
 Filename: pool/main/z/zapret2-tui/zapret2-tui_0.1.5-1_amd64.deb
-Size: 488646
-MD5sum: e18313248f83c2236f93ad12fec4829e
-SHA1: 560fea9132eb6c5858614f922117b272a75142e0
-SHA256: d712362433e8b506a996269e7b505a44bd50c2f37a47f594cd1ea9b43e1b29cd
+Size: 488628
+MD5sum: ae06c558576797b3b03cf7ca0cc73880
+SHA1: cea09892fed8285d29635972bf751448b734539f
+SHA256: 76024a8c25e9c8c9d279519698122c666bfb4c3d76e0a9a6d0e287982572afa1
 Section: net
 Priority: optional
 Homepage: https://github.com/Kliar-creator/zapret2-tui
