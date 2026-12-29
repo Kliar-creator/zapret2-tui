@@ -196,7 +196,7 @@ jobs:
               ./packaging/void/build-xbps.sh
               sh ./packaging/void/build-repo.sh dist /pages/xbps /keys/xbps.pem
               test -f /pages/xbps/x86_64-repodata
-              test -f /pages/xbps/zapret2-tui-*.xbps.sig2
+              ls /pages/xbps/zapret2-tui-*.xbps.sig2 >/dev/null
               chown -R "$(stat -c %u:%g /build)" /build/dist /pages/xbps
             '
           rm -rf "$RUNNER_TEMP/xbps-key"
