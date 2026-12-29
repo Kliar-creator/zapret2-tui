@@ -76,11 +76,12 @@ impl InitSystem {
                 let paths = runit_paths();
                 match verb {
                     "enable" => format!(
-                        "ln -s {} {}",
+                        "ln -s {} {} && rm -f {}",
                         paths.source.display(),
-                        paths.active.display()
+                        paths.active.display(),
+                        runit_down_file(&paths).display()
                     ),
-                    "disable" => format!("rm {}", paths.active.display()),
+                    "disable" => format!("touch {}", runit_down_file(&paths).display()),
                     "start" => format!("sv up {}", paths.active.display()),
                     "stop" => format!("sv down {}", paths.active.display()),
                     "restart" => format!("sv restart {}", paths.active.display()),
@@ -373,8 +374,15 @@ fn runit_installed(paths: &RunitPaths) -> bool {
         .any(|p| fs::symlink_metadata(p).is_ok())
 }
 
+/// Path to the runit `down` file. When present, runsv keeps supervising the
+/// service but does not start it at boot. `sv up` still starts it for the
+/// current session and keeps it supervised, leaving the `down` file intact.
+fn runit_down_file(paths: &RunitPaths) -> PathBuf {
+    paths.source.join("down")
+}
+
 fn runit_enabled(paths: &RunitPaths) -> bool {
-    runit_installed(paths)
+    runit_installed(paths) && fs::symlink_metadata(runit_down_file(paths)).is_err()
 }
 
 fn runit_state() -> (bool, String) {
@@ -509,15 +517,7 @@ fn openrc_control(ctx: &Ctx, verb: &str) -> Result<String, String> {
 
 fn runit_control(ctx: &Ctx, verb: &str) -> Result<String, String> {
     match verb {
-        "enable" => {
-            let paths = ensure_runit_service(ctx)?;
-            runit_ensure_links(ctx, &paths)?;
-            Ok(format!(
-                "ln -s {} {}: готово",
-                paths.source.display(),
-                paths.active.display()
-            ))
-        }
+        "enable" => runit_enable(ctx),
         "disable" => runit_disable(ctx),
         "start" => runit_start(ctx),
         "stop" => runit_stop(ctx),
@@ -526,9 +526,64 @@ fn runit_control(ctx: &Ctx, verb: &str) -> Result<String, String> {
     }
 }
 
+fn runit_set_down(ctx: &Ctx, paths: &RunitPaths, down: bool) -> Result<(), String> {
+    let file = runit_down_file(paths);
+    let file = file.to_string_lossy().to_string();
+    if down {
+        ctx.run_sudo("touch", &[file.as_str()])?;
+    } else {
+        ctx.run_sudo("rm", &["-f", file.as_str()])?;
+    }
+    Ok(())
+}
+
+/// Wait until runsv has picked up the service directory. This is needed
+/// before removing the `down` file so that runsv has already read it; otherwise
+/// enabling autostart would immediately start the service.
+fn runit_wait_supervisor(paths: &RunitPaths, attempts: u32) -> bool {
+    let control = paths.active.join("supervise").join("control");
+    for attempt in 0..attempts {
+        if control.exists() {
+            return true;
+        }
+        if attempt + 1 < attempts {
+            thread::sleep(Duration::from_millis(200));
+        }
+    }
+    control.exists()
+}
+
+/// Make sure the service is linked into runsvdir, but do not enable autostart
+/// as a side effect: runsv must see a `down` file before the symlink appears.
+fn runit_ensure_runtime_link(ctx: &Ctx, paths: &RunitPaths) -> Result<(), String> {
+    if fs::symlink_metadata(&paths.active).is_ok() {
+        return Ok(());
+    }
+    runit_set_down(ctx, paths, true)?;
+    runit_ensure_links(ctx, paths)?;
+    let _ = runit_wait_supervisor(paths, 50);
+    Ok(())
+}
+
+fn runit_enable(ctx: &Ctx) -> Result<String, String> {
+    let paths = ensure_runit_service(ctx)?;
+    let active_linked = fs::symlink_metadata(&paths.active).is_ok();
+    if !active_linked {
+        // Stage `down` so creating the symlink does not start the service:
+        // enabling autostart must not change the current running state.
+        runit_set_down(ctx, &paths, true)?;
+    }
+    runit_ensure_links(ctx, &paths)?;
+    if !active_linked {
+        let _ = runit_wait_supervisor(&paths, 50);
+    }
+    runit_set_down(ctx, &paths, false)?;
+    Ok(format!("автозапуск {SERVICE} включён"))
+}
+
 fn runit_start(ctx: &Ctx) -> Result<String, String> {
     let paths = ensure_runit_service(ctx)?;
-    runit_ensure_links(ctx, &paths)?;
+    runit_ensure_runtime_link(ctx, &paths)?;
     sv_with_retry(ctx, "up", &paths.active, 50)?;
     Ok(format!("sv up {}: готово", paths.active.display()))
 }
@@ -544,9 +599,9 @@ fn runit_stop(ctx: &Ctx) -> Result<String, String> {
 
 fn runit_restart(ctx: &Ctx) -> Result<String, String> {
     let paths = ensure_runit_service(ctx)?;
-    let was_enabled = runit_installed(&paths);
-    runit_ensure_links(ctx, &paths)?;
-    if was_enabled {
+    let was_linked = fs::symlink_metadata(&paths.active).is_ok();
+    runit_ensure_runtime_link(ctx, &paths)?;
+    if was_linked {
         let _ = sv_with_retry(ctx, "down", &paths.active, 10);
     }
     sv_with_retry(ctx, "up", &paths.active, 50)?;
@@ -555,23 +610,29 @@ fn runit_restart(ctx: &Ctx) -> Result<String, String> {
 
 fn runit_disable(ctx: &Ctx) -> Result<String, String> {
     let paths = runit_paths();
-    let active = paths.active.to_string_lossy().to_string();
-    if fs::symlink_metadata(&paths.active).is_ok() {
-        let _ = sv_with_retry(ctx, "down", &paths.active, 10);
+    if !runit_installed(&paths) {
+        return Ok(format!("автозапуск {SERVICE} уже выключен"));
     }
-    for target in runit_link_paths(&paths) {
-        let Ok(meta) = fs::symlink_metadata(&target) else {
-            continue;
-        };
-        if !meta.file_type().is_symlink() && !meta.is_file() {
-            return Err(format!(
-                "{} — не символическая ссылка; удалите вручную",
-                target.display()
-            ));
+    // A `down` file disables autostart without stopping runsv or the service.
+    runit_set_down(ctx, &paths, true)?;
+    // Only when the service is stopped is it safe to remove the symlink:
+    // removing it from runsvdir stops a running service as a side effect.
+    if !runit_state().0 {
+        for target in runit_link_paths(&paths) {
+            let Ok(meta) = fs::symlink_metadata(&target) else {
+                continue;
+            };
+            if !meta.file_type().is_symlink() && !meta.is_file() {
+                return Err(format!(
+                    "{} — не символическая ссылка; удалите вручную",
+                    target.display()
+                ));
+            }
+            ctx.run_sudo("rm", &["-f", target.to_string_lossy().as_ref()])?;
         }
-        ctx.run_sudo("rm", &["-f", target.to_string_lossy().as_ref()])?;
+        runit_set_down(ctx, &paths, false)?;
     }
-    Ok(format!("rm {active}: готово"))
+    Ok(format!("автозапуск {SERVICE} выключен"))
 }
 
 fn sv_with_retry(ctx: &Ctx, verb: &str, active: &Path, attempts: u32) -> Result<(), String> {
@@ -692,9 +753,11 @@ pub fn enable_and_restart(ctx: &Ctx, log: &mut dyn FnMut(String)) -> Result<(), 
                 "runit: сервисный каталог {}",
                 paths.source.display()
             ));
-            let was_enabled = runit_installed(&paths);
+            let was_linked = fs::symlink_metadata(&paths.active).is_ok();
             runit_ensure_links(ctx, &paths)?;
-            if was_enabled {
+            // Install/update explicitly enables autostart.
+            runit_set_down(ctx, &paths, false)?;
+            if was_linked {
                 let _ = sv_with_retry(ctx, "down", &paths.active, 10);
             }
             sv_with_retry(ctx, "up", &paths.active, 50)?;

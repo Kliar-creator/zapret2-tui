@@ -127,7 +127,7 @@ makepkg -si
 ```
 
 Чтобы только собрать пакет без установки, выполните `makepkg`, затем
-`sudo pacman -U zapret2-tui-0.1.3-1-x86_64.pkg.tar.zst`. Удаление:
+`sudo pacman -U zapret2-tui-0.1.4-1-x86_64.pkg.tar.zst`. Удаление:
 `sudo pacman -Rns zapret2-tui`.
 
 Пакет также подготовлен для AUR; после публикации его можно установить через
@@ -147,7 +147,7 @@ sudo apt install zapret2-tui
 [GitHub Releases](https://github.com/Kliar-creator/zapret2-tui/releases):
 
 ```bash
-sudo apt install ./zapret2-tui_0.1.3-1_amd64.deb
+sudo apt install ./zapret2-tui_0.1.4-1_amd64.deb
 ```
 
 Собрать `.deb` самостоятельно на Debian/Ubuntu:
@@ -155,6 +155,36 @@ sudo apt install ./zapret2-tui_0.1.3-1_amd64.deb
 ```bash
 ./packaging/debian/build-deb.sh
 ```
+
+### Void Linux (XBPS-репозиторий)
+
+```bash
+sudo tee /etc/xbps.d/zapret2-tui.conf >/dev/null <<'EOF'
+repository=https://kliar-creator.github.io/zapret2-tui/xbps
+EOF
+sudo xbps-install -Sy zapret2-tui
+```
+
+При первом обращении XBPS предложит импортировать RSA-ключ репозитория —
+подтвердите импорт (`Y`). Удаление: `sudo xbps-remove zapret2-tui`.
+Пакет также прикреплён к
+[GitHub Releases](https://github.com/Kliar-creator/zapret2-tui/releases) как
+`.xbps`; его можно установить из локального репозитория:
+
+```bash
+mkdir -p "$HOME/xbps-local"
+xbps-rindex -a zapret2-tui-*.xbps
+sudo xbps-install -R "$HOME/xbps-local" zapret2-tui
+```
+
+Собрать `.xbps` самостоятельно:
+
+```bash
+sudo xbps-install -Sy rust cargo xbps
+./packaging/void/build-xbps.sh
+```
+
+Для сборки через `xbps-src` используйте шаблон `packaging/void/template`.
 
 ### Из исходников (системная установка, рекомендуется)
 
@@ -251,10 +281,20 @@ sv status /var/service/zapret2      # на Artix: /run/runit/service/zapret2
 На runit TUI сам устанавливает сервисный каталог: `/etc/sv/zapret2` на Void
 или `/etc/runit/sv/zapret2` на Artix, со скриптами `run`/`finish`, вызывающими
 `/opt/zapret2/init.d/sysv/zapret2`. Автозапуск включается симлинком в активный
-runsvdir (`/var/service` на Void, `/run/runit/service` на Artix), запуск и
-перезапуск выполняются через `sv`. Если есть `svlogd`, создаётся `log/run` и
-логи пишутся в `/var/log/zapret2/current`. В runit нет отдельного «запуска без
-автозапуска», поэтому действие **Запустить сервис** добавляет ссылку в runsvdir.
+runsvdir (`/var/service` на Void, `/run/runit/service` на Artix) без файла
+`down`, запуск и перезапуск выполняются через `sv`. Если есть `svlogd`,
+создаётся `log/run` и логи пишутся в `/var/log/zapret2/current`.
+
+Действия сервиса и автозапуска независимы, как в systemd и OpenRC:
+
+- **Запустить сервис** запускает его через `sv up`, но не включает автозапуск:
+  при необходимости ссылка создаётся вместе с файлом `down`, поэтому после
+  перезагрузки сервис сам не стартует;
+- **Остановить сервис** выполняет `sv down` и не меняет состояние автозапуска;
+- **Включить автозапуск** убирает файл `down` (и при необходимости создаёт
+  ссылку), не запуская и не останавливая сервис;
+- **Выключить автозапуск** создаёт файл `down` и не останавливает работающий
+  сервис; если сервис остановлен, ссылка из runsvdir удаляется.
 
 ## 5. Первый запуск и стратегия
 

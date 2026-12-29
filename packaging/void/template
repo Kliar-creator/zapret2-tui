@@ -1,0 +1,17 @@
+# Template file for 'zapret2-tui'
+pkgname=zapret2-tui
+version=0.1.4
+revision=1
+build_style=cargo
+short_desc="Terminal UI for managing zapret2 (nfqws2) DPI bypass on Linux"
+maintainer="Kliar-creator <Kliar-creator@users.noreply.github.com>"
+license="MIT"
+homepage="https://github.com/Kliar-creator/zapret2-tui"
+distfiles="https://github.com/Kliar-creator/zapret2-tui/archive/refs/tags/v${version}.tar.gz"
+checksum=0000000000000000000000000000000000000000000000000000000000000000
+wrksrc="zapret2-tui-${version}"
+
+post_install() {
+	vlicense LICENSE
+	vdoc README.md README.en.md INSTALL.md INSTALL.ru.md
+}

@@ -127,7 +127,7 @@ makepkg -si
 ```
 
 To build without installing, run `makepkg` and then
-`sudo pacman -U zapret2-tui-0.1.3-1-x86_64.pkg.tar.zst`. Remove the package with
+`sudo pacman -U zapret2-tui-0.1.4-1-x86_64.pkg.tar.zst`. Remove the package with
 `sudo pacman -Rns zapret2-tui`.
 
 The same package is prepared for the AUR; once the AUR package is published,
@@ -147,7 +147,7 @@ Or install a single `.deb` from
 [GitHub Releases](https://github.com/Kliar-creator/zapret2-tui/releases):
 
 ```bash
-sudo apt install ./zapret2-tui_0.1.3-1_amd64.deb
+sudo apt install ./zapret2-tui_0.1.4-1_amd64.deb
 ```
 
 To build the `.deb` yourself on Debian/Ubuntu:
@@ -155,6 +155,36 @@ To build the `.deb` yourself on Debian/Ubuntu:
 ```bash
 ./packaging/debian/build-deb.sh
 ```
+
+### Void Linux (XBPS repository)
+
+```bash
+sudo tee /etc/xbps.d/zapret2-tui.conf >/dev/null <<'EOF'
+repository=https://kliar-creator.github.io/zapret2-tui/xbps
+EOF
+sudo xbps-install -Sy zapret2-tui
+```
+
+On first use XBPS will ask to import the repository RSA key — confirm the
+import (`Y`). Remove with `sudo xbps-remove zapret2-tui`. A standalone `.xbps`
+is also attached to
+[GitHub Releases](https://github.com/Kliar-creator/zapret2-tui/releases) and can
+be installed from a local repository:
+
+```bash
+mkdir -p "$HOME/xbps-local"
+xbps-rindex -a zapret2-tui-*.xbps
+sudo xbps-install -R "$HOME/xbps-local" zapret2-tui
+```
+
+Build the `.xbps` yourself:
+
+```bash
+sudo xbps-install -Sy rust cargo xbps
+./packaging/void/build-xbps.sh
+```
+
+For an `xbps-src` build use the template in `packaging/void/template`.
 
 ### From source (system-wide, recommended)
 
@@ -251,12 +281,21 @@ running if the Logs tab stays empty; the service commands are the same
 
 On runit the TUI installs the service directory itself: `/etc/sv/zapret2` on
 Void or `/etc/runit/sv/zapret2` on Artix, with `run`/`finish` scripts pointing
-to `/opt/zapret2/init.d/sysv/zapret2`. It enables the service by linking it into
-the active runsvdir (`/var/service` on Void, `/run/runit/service` on Artix),
-and starts/restarts it with `sv`. If `svlogd` is available, a `log/run` service
-is added and logs are written to `/var/log/zapret2/current`. Because runit has
-no separate "start without enabling" mechanism, **Start service** ensures the
-service is linked into runsvdir.
+to `/opt/zapret2/init.d/sysv/zapret2`. Autostart is a link in the active
+runsvdir (`/var/service` on Void, `/run/runit/service` on Artix) without a
+`down` file; start/restart use `sv`. If `svlogd` is available, a `log/run`
+service is added and logs are written to `/var/log/zapret2/current`.
+
+Service state and autostart are independent, just like systemd and OpenRC:
+
+- **Start service** runs `sv up` without enabling autostart: if the service is
+  not linked yet, the link is created together with a `down` file so it will
+  not start at boot;
+- **Stop service** runs `sv down` and leaves autostart unchanged;
+- **Enable autostart** removes the `down` file (creating the link if needed)
+  without starting or stopping the service;
+- **Disable autostart** creates the `down` file without stopping a running
+  service; if the service is stopped, the link is removed from runsvdir.
 
 ## 5. First launch and strategy
 

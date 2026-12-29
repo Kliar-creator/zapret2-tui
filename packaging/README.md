@@ -10,6 +10,10 @@ Packaging files and helpers for `zapret2-tui`.
 - `arch/build-repo.sh` — creates a signed pacman repository (database, package
   signatures and public key) from built packages.
 - `debian/build-deb.sh` — builds a `.deb` into `dist/` (run on Debian/Ubuntu).
+- `void/build-xbps.sh` — builds a `.xbps` into `dist/` on Void Linux.
+- `void/build-repo.sh` — creates and signs an XBPS repository from `.xbps`
+  packages (preserves previously published versions).
+- `void/template` — `xbps-src` template for Void Linux.
 - `apt/zapret2-tui-archive-keyring.asc` — public key for the APT repository and
   the signing key certificate for the pacman repository on GitHub Pages.
 
@@ -48,7 +52,7 @@ GPG_PRIVATE_KEY="$(cat ~/.config/zapret2-tui-apt-signing-key.asc)" \
 GPGKEY=0E08B0F99C70E654CEC23D3B73B648FB98AC1FA3 \
 KEY_FILE=/path/to/gh-pages/arch/key.gpg \
 ./packaging/arch/build-repo.sh /path/to/gh-pages/arch/x86_64 \
-  packaging/arch/zapret2-tui-0.1.3-1-x86_64.pkg.tar.zst
+  packaging/arch/zapret2-tui-0.1.4-1-x86_64.pkg.tar.zst
 ```
 
 ### Publishing to the AUR
@@ -62,7 +66,7 @@ cd zapret2-tui
 cp /path/to/zapret2-tui/packaging/arch/PKGBUILD .
 cp /path/to/zapret2-tui/packaging/arch/.SRCINFO .
 git add PKGBUILD .SRCINFO
-git commit -m "zapret2-tui 0.1.3-1"
+git commit -m "zapret2-tui 0.1.4-1"
 git push origin master
 ```
 
@@ -100,15 +104,76 @@ sudo apt update
 sudo apt install zapret2-tui
 ```
 
+## Void Linux (XBPS)
+
+A signed XBPS repository is published at
+`https://kliar-creator.github.io/zapret2-tui/xbps`. Users add it once:
+
+```bash
+sudo tee /etc/xbps.d/zapret2-tui.conf >/dev/null <<'EOF'
+repository=https://kliar-creator.github.io/zapret2-tui/xbps
+EOF
+sudo xbps-install -Sy zapret2-tui
+```
+
+XBPS asks to import the repository RSA key on first access. The `.xbps` package
+is also attached to the GitHub Release and can be installed from a local
+repository:
+
+```bash
+mkdir -p "$HOME/xbps-local"
+xbps-rindex -a zapret2-tui-*.xbps
+sudo xbps-install -R "$HOME/xbps-local" zapret2-tui
+```
+
+Build locally on Void:
+
+```bash
+sudo xbps-install -Sy rust cargo xbps
+./packaging/void/build-xbps.sh
+```
+
+Build and sign a repository:
+
+```bash
+xbps-rindex -a /path/to/repo/*.xbps
+xbps-rindex -c /path/to/repo
+xbps-rindex --privkey /path/to/xbps.pem \
+  --signedby "Kliar-creator <Kliar-creator@users.noreply.github.com>" \
+  --sign /path/to/repo
+rm -f /path/to/repo/*.xbps.sig2
+xbps-rindex --privkey /path/to/xbps.pem \
+  --signedby "Kliar-creator <Kliar-creator@users.noreply.github.com>" \
+  --sign-pkg /path/to/repo/*.xbps
+```
+
+The CI uses the `XBPS_PRIVATE_KEY_B64` repository secret: the PEM private key,
+base64-encoded on one line (`base64 -w0 xbps.pem`). `build-repo.sh` can do the
+indexing and signing in one step:
+
+```bash
+sh ./packaging/void/build-repo.sh dist /path/to/xbps-repo /path/to/xbps.pem
+```
+
+For an `xbps-src` build, copy `packaging/void/template` to
+`void-packages/srcpkgs/zapret2-tui/template` and run
+`./xbps-src pkg zapret2-tui`. Update `checksum` after pushing a new tag:
+
+```bash
+curl -fsSL https://github.com/Kliar-creator/zapret2-tui/archive/refs/tags/v0.1.4.tar.gz \
+  | sha256sum
+```
+
 ## Release process
 
-1. Update `version` in `Cargo.toml` and `pkgver` in `packaging/arch/PKGBUILD`.
+1. Update `version` in `Cargo.toml`, `packaging/void/template`, and `pkgver` in
+   `packaging/arch/PKGBUILD`.
 2. Regenerate `packaging/arch/.SRCINFO`.
 3. Commit, tag and push:
 
    ```bash
-   git tag -a v0.1.3 -m "v0.1.3"
-   git push origin main v0.1.3
+   git tag -a v0.1.4 -m "v0.1.4"
+   git push origin main v0.1.4
    ```
 
 4. The **Release** workflow:
@@ -119,6 +184,10 @@ sudo apt install zapret2-tui
    - builds `zapret2-tui-<version>-1-x86_64.pkg.tar.zst` in an Arch Linux
      container, uploads it to the same release, regenerates the signed pacman
      repository on `gh-pages` (database, package signatures and public key) and
+     publishes it;
+   - builds `zapret2-tui-<version>_1.x86_64.xbps` in a Void Linux container,
+     uploads it to the same release, updates the signed XBPS repository on
+     `gh-pages` using the `XBPS_PRIVATE_KEY_B64` repository secret, and
      publishes it.
 5. Update the AUR repository (`PKGBUILD` + `.SRCINFO`) once AUR registration is
    available.

@@ -137,7 +137,28 @@ A standalone `.deb` is also attached to
 [GitHub Releases](https://github.com/Kliar-creator/zapret2-tui/releases):
 
 ```bash
-sudo apt install ./zapret2-tui_0.1.3-1_amd64.deb
+sudo apt install ./zapret2-tui_0.1.4-1_amd64.deb
+```
+
+### Void Linux (XBPS repository)
+
+```bash
+sudo tee /etc/xbps.d/zapret2-tui.conf >/dev/null <<'EOF'
+repository=https://kliar-creator.github.io/zapret2-tui/xbps
+EOF
+sudo xbps-install -Sy zapret2-tui
+```
+
+On first use XBPS will ask to import the repository RSA key — confirm the
+import (`Y`). Remove with `sudo xbps-remove zapret2-tui`.
+
+The package can also be built locally:
+
+```bash
+git clone https://github.com/Kliar-creator/zapret2-tui.git
+cd zapret2-tui
+sudo xbps-install -Sy rust cargo xbps
+./packaging/void/build-xbps.sh
 ```
 
 ### Gentoo Linux (OpenRC)
@@ -298,8 +319,9 @@ up again; the **System** option restores DHCP/automatic DNS.
   - systemd: `systemctl start|stop|restart|enable|disable zapret2`;
   - OpenRC: `rc-service zapret2 start|stop|restart|status`,
     `rc-update add|del zapret2`;
-  - runit: `sv up|down|restart <service-dir>`, enabled via a symlink in
-    `/var/service` or `/run/runit/service`.
+  - runit: `sv up|down|restart <service-dir>`; autostart is a symlink in
+    `/var/service` or `/run/runit/service` without a `down` file, and disabling
+    autostart creates `down` without stopping a running service.
 - Hostlists: `/opt/zapret2/ipset/*.txt`.
 - Logs: `journalctl -u zapret2` (systemd), syslog (OpenRC) or
   `/var/log/zapret2/current` (runit).

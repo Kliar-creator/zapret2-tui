@@ -158,3 +158,68 @@ jobs:
           ARCH_PKG=$(ls packaging/arch/zapret2-tui-[0-9]*.pkg.tar.zst)
           ls -lh "$ARCH_PKG"
           gh release upload "$GITHUB_REF_NAME" "$ARCH_PKG" --clobber
+
+  void:
+    needs: arch
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Checkout package repositories
+        uses: actions/checkout@v7
+        with:
+          ref: gh-pages
+          path: pages
+          fetch-depth: 0
+
+      - name: Build Void package and publish XBPS repository
+        env:
+          XBPS_PRIVATE_KEY_B64: ${{ secrets.XBPS_PRIVATE_KEY_B64 }}
+        run: |
+          set -euo pipefail
+          if [ -z "${XBPS_PRIVATE_KEY_B64:-}" ]; then
+            echo "error: XBPS_PRIVATE_KEY_B64 secret is not set" >&2
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/xbps-key"
+          (umask 077; printf '%s' "$XBPS_PRIVATE_KEY_B64" | base64 -d > "$RUNNER_TEMP/xbps-key/xbps.pem")
+          docker run --rm \
+            -v "$PWD:/build" \
+            -v "$PWD/pages:/pages" \
+            -v "$RUNNER_TEMP/xbps-key:/keys:ro" \
+            -w /build \
+            voidlinux/voidlinux sh -euc '
+              sed -i "s|alpha\.de\.repo\.voidlinux\.org|repo-default.voidlinux.org|g" /etc/xbps.d/*.conf /usr/share/xbps.d/*.conf 2>/dev/null || true
+              xbps-install -Syu -y xbps
+              xbps-install -Syu -y
+              xbps-install -y base-devel bash rust cargo
+              ./packaging/void/build-xbps.sh
+              sh ./packaging/void/build-repo.sh dist /pages/xbps /keys/xbps.pem
+              test -f /pages/xbps/x86_64-repodata
+              test -f /pages/xbps/zapret2-tui-*.xbps.sig2
+              chown -R "$(stat -c %u:%g /build)" /build/dist /pages/xbps
+            '
+          rm -rf "$RUNNER_TEMP/xbps-key"
+
+      - name: Publish XBPS repository
+        run: |
+          set -euo pipefail
+          cd pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add xbps
+          if git diff --cached --quiet; then
+            echo "XBPS repository is already up to date"
+          else
+            git commit -m "Publish XBPS repository ${GITHUB_REF_NAME}"
+            git push origin HEAD:gh-pages
+          fi
+
+      - name: Upload Void package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VOID_PKG=$(ls dist/zapret2-tui-*.xbps)
+          ls -lh "$VOID_PKG"
+          gh release upload "$GITHUB_REF_NAME" "$VOID_PKG" --clobber
