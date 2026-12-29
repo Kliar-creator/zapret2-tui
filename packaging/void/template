@@ -9,7 +9,7 @@ maintainer="Kliar-creator <Kliar-creator@users.noreply.github.com>"
 license="MIT"
 homepage="https://github.com/Kliar-creator/zapret2-tui"
 distfiles="https://github.com/Kliar-creator/zapret2-tui/archive/refs/tags/v${version}.tar.gz"
-checksum=968aef60d25251896b66cda92f0601d846d0ce49d2f9694f50d350f62646bef3
+checksum=0b61ed6a2aa421a6c1b4583f0b81ab62b109427eb8b1c579a5f776ebcbc0728b
 wrksrc="zapret2-tui-${version}"
 
 post_install() {
