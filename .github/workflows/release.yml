@@ -124,7 +124,7 @@ jobs:
             -w /build/packaging/arch \
             archlinux:base-devel \
             bash -euo pipefail -c '
-              pacman -Syu --noconfirm --needed git rust gnupg
+              pacman -Syu --noconfirm --needed git rust gnupg gcc-libs
               useradd -m -u 1000 builder
               chown -R builder:builder /build/packaging/arch
               su -s /bin/bash builder \
