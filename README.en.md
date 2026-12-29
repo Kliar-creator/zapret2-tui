@@ -137,7 +137,7 @@ A standalone `.deb` is also attached to
 [GitHub Releases](https://github.com/Kliar-creator/zapret2-tui/releases):
 
 ```bash
-sudo apt install ./zapret2-tui_0.1.4-1_amd64.deb
+sudo apt install ./zapret2-tui_0.1.5-1_amd64.deb
 ```
 
 ### Void Linux (XBPS repository)

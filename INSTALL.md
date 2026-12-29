@@ -127,7 +127,7 @@ makepkg -si
 ```
 
 To build without installing, run `makepkg` and then
-`sudo pacman -U zapret2-tui-0.1.4-1-x86_64.pkg.tar.zst`. Remove the package with
+`sudo pacman -U zapret2-tui-0.1.5-1-x86_64.pkg.tar.zst`. Remove the package with
 `sudo pacman -Rns zapret2-tui`.
 
 The same package is prepared for the AUR; once the AUR package is published,
@@ -147,7 +147,7 @@ Or install a single `.deb` from
 [GitHub Releases](https://github.com/Kliar-creator/zapret2-tui/releases):
 
 ```bash
-sudo apt install ./zapret2-tui_0.1.4-1_amd64.deb
+sudo apt install ./zapret2-tui_0.1.5-1_amd64.deb
 ```
 
 To build the `.deb` yourself on Debian/Ubuntu:

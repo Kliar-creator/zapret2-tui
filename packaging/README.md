@@ -52,7 +52,7 @@ GPG_PRIVATE_KEY="$(cat ~/.config/zapret2-tui-apt-signing-key.asc)" \
 GPGKEY=0E08B0F99C70E654CEC23D3B73B648FB98AC1FA3 \
 KEY_FILE=/path/to/gh-pages/arch/key.gpg \
 ./packaging/arch/build-repo.sh /path/to/gh-pages/arch/x86_64 \
-  packaging/arch/zapret2-tui-0.1.4-1-x86_64.pkg.tar.zst
+  packaging/arch/zapret2-tui-0.1.5-1-x86_64.pkg.tar.zst
 ```
 
 ### Publishing to the AUR
@@ -66,7 +66,7 @@ cd zapret2-tui
 cp /path/to/zapret2-tui/packaging/arch/PKGBUILD .
 cp /path/to/zapret2-tui/packaging/arch/.SRCINFO .
 git add PKGBUILD .SRCINFO
-git commit -m "zapret2-tui 0.1.4-1"
+git commit -m "zapret2-tui 0.1.5-1"
 git push origin master
 ```
 
@@ -160,7 +160,7 @@ For an `xbps-src` build, copy `packaging/void/template` to
 `./xbps-src pkg zapret2-tui`. Update `checksum` after pushing a new tag:
 
 ```bash
-curl -fsSL https://github.com/Kliar-creator/zapret2-tui/archive/refs/tags/v0.1.4.tar.gz \
+curl -fsSL https://github.com/Kliar-creator/zapret2-tui/archive/refs/tags/v0.1.5.tar.gz \
   | sha256sum
 ```
 
@@ -172,8 +172,8 @@ curl -fsSL https://github.com/Kliar-creator/zapret2-tui/archive/refs/tags/v0.1.4
 3. Commit, tag and push:
 
    ```bash
-   git tag -a v0.1.4 -m "v0.1.4"
-   git push origin main v0.1.4
+   git tag -a v0.1.5 -m "v0.1.5"
+   git push origin main v0.1.5
    ```
 
 4. The **Release** workflow:

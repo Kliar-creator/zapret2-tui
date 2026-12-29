@@ -64,7 +64,7 @@ rm -f "$OUTPUT"
         --pkgver "${PKG}-${VERSION}_${PKG_REVISION}" \
         --desc "$DESC" \
         --long-desc "$LONG_DESC" \
-        --dependencies "glibc libgcc" \
+        --dependencies "glibc>=0 libgcc>=0" \
         --maintainer "Kliar-creator <Kliar-creator@users.noreply.github.com>" \
         --homepage "https://github.com/Kliar-creator/zapret2-tui" \
         --license "MIT" \
