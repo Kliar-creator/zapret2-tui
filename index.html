@@ -26,6 +26,16 @@ sudo apt install zapret2-tui
 </pre>
 <p>Key fingerprint: <code>0E08 B0F9 9C70 E654 CEC2 3D3B 73B6 48FB 98AC 1FA3</code></p>
 
+<h2>Void Linux (XBPS)</h2>
+<p>Add the repository and install the package:</p>
+<pre>
+sudo tee /etc/xbps.d/zapret2-tui.conf &gt;/dev/null &lt;&lt;'EOF'
+repository=https://kliar-creator.github.io/zapret2-tui/xbps
+EOF
+sudo xbps-install -Sy zapret2-tui
+</pre>
+<p>On first access XBPS asks to import the repository RSA key &mdash; confirm with <code>Y</code>.</p>
+
 <p>Project: <a href="https://github.com/Kliar-creator/zapret2-tui">https://github.com/Kliar-creator/zapret2-tui</a></p>
 <p>AUR registration is temporarily closed. The AUR submission files are ready in the project's <code>packaging/arch</code> directory.</p>
 </body>
